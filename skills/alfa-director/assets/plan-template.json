@@ -1,0 +1,29 @@
+{
+  "goal": "One sentence goal",
+  "done_when": "Measurable overall definition of done",
+  "escalations": ["Decisions that need a human, e.g. publishing, spending"],
+  "tasks": [
+    {
+      "id": "T1",
+      "owner": "agent-a",
+      "description": "What to do",
+      "inputs": [],
+      "outputs": ["docs/design.md"],
+      "writes": ["docs/design.md"],
+      "depends_on": [],
+      "definition_of_done": "Checkable condition",
+      "verifier": "agent-b"
+    },
+    {
+      "id": "T2",
+      "owner": "agent-b",
+      "description": "Implement from the design",
+      "inputs": ["docs/design.md"],
+      "outputs": ["src/feature.py"],
+      "writes": ["src/feature.py"],
+      "depends_on": ["T1"],
+      "definition_of_done": "Tests in tests/test_feature.py pass",
+      "verifier": "ci"
+    }
+  ]
+}

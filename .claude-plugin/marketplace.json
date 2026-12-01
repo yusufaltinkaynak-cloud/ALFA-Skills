@@ -1,0 +1,12 @@
+{
+  "name": "alfa-skills",
+  "owner": { "name": "ALFA-Skills maintainers" },
+  "plugins": [
+    {
+      "name": "alfa-skills",
+      "source": "./",
+      "description": "Eight measured engineering and research skills for Claude Code and other Agent Skills clients.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "alfa-skills",
+  "version": "0.1.0",
+  "description": "Eight engineering and research skills (architect, scientist, auditor, security, tester, optimizer, memory, director), each evaluated with controlled with-skill vs without-skill experiments.",
+  "license": "MIT",
+  "keywords": ["agent-skills", "code-review", "security", "testing", "scientific-method", "evaluation"]
+}

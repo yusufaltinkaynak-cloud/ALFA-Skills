@@ -1,0 +1,236 @@
+"""Tests for repository tooling and the scripts bundled inside skills."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+SK = ROOT / "skills"
+PY = sys.executable
+
+
+def load(path: Path):
+    spec = importlib.util.spec_from_file_location(path.stem + "_t", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def tmp():
+    # tempfile instead of pytest's tmp_path: tmp_path hits permission errors on some Windows setups
+    with tempfile.TemporaryDirectory() as d:
+        yield Path(d)
+
+
+def run(*args, cwd=None):
+    return subprocess.run([PY, *map(str, args)], capture_output=True, text=True, cwd=cwd)
+
+
+# ---------- repository tooling ----------
+
+def test_all_skills_valid():
+    r = run(ROOT / "scripts/validate.py")
+    assert r.returncode == 0, r.stdout
+    ok = [l for l in r.stdout.splitlines() if l.startswith("OK ")]
+    assert len(ok) == 8, r.stdout
+
+
+def test_validator_frontmatter_edge_cases(tmp):
+    v = load(ROOT / "scripts/validate.py")
+    d = tmp / "edge"
+    d.mkdir()
+    (d / "SKILL.md").write_text("---\nname: edge\ndescription: x\ncompatibility:\n---\nbody\n", encoding="utf-8")
+    assert any("compatibility" in e for e in v.validate_skill(d, None))
+    (d / "SKILL.md").write_text("---\nname: |\n  edge\ndescription: x\n---\n", encoding="utf-8")
+    assert v.validate_skill(d, None), "name with trailing newline must be rejected"
+    (d / "SKILL.md").write_text("---\nname: edge\ndescription: x\n---\nsee [x](../../etc/passwd)\n", encoding="utf-8")
+    assert any("outside" in e for e in v.validate_skill(d, None))
+
+
+def test_validator_rejects_bad_name(tmp):
+    d = tmp / "Bad_Name"
+    d.mkdir()
+    (d / "SKILL.md").write_text("---\nname: Bad_Name\ndescription: x\n---\nbody\n", encoding="utf-8")
+    v = load(ROOT / "scripts/validate.py")
+    errs = v.validate_skill(d, None)
+    assert any("lowercase" in e for e in errs)
+
+
+def test_validator_rejects_broken_link(tmp):
+    d = tmp / "good-name"
+    d.mkdir()
+    (d / "SKILL.md").write_text("---\nname: good-name\ndescription: x\n---\nsee [x](missing.md)\n", encoding="utf-8")
+    errs = load(ROOT / "scripts/validate.py").validate_skill(d, None)
+    assert any("broken relative link" in e for e in errs)
+
+
+def test_versions_consistent():
+    assert run(ROOT / "scripts/check_versions.py").returncode == 0
+
+
+def test_install_and_uninstall_roundtrip(tmp):
+    inst = load(ROOT / "scripts/install.py")
+    foreign = tmp / ".claude/skills/alfa-tester"
+    foreign.mkdir(parents=True)
+    (foreign / "mine.txt").write_text("user file")
+    assert inst.main(["install", "--agent", "both"], home=tmp) == 0
+    assert (tmp / ".agents/skills/alfa-auditor/SKILL.md").exists()
+    assert (tmp / ".claude/skills/alfa-auditor/SKILL.md").exists()
+    assert (foreign / "mine.txt").exists(), "must not overwrite a skill it did not install"
+    assert inst.main(["uninstall", "--agent", "both"], home=tmp) == 0
+    assert not (tmp / ".claude/skills/alfa-auditor").exists()
+    assert (foreign / "mine.txt").exists(), "uninstall must not delete foreign skills"
+    assert not (tmp / ".claude/skills/.alfa-skills-manifest.json").exists()
+
+
+def test_uninstall_subset_and_empty_skills_arg(tmp):
+    inst = load(ROOT / "scripts/install.py")
+    inst.main(["install", "--agent", "claude"], home=tmp)
+    assert inst.main(["install", "--skills", " , "], home=tmp) == 2
+    # uninstalling a name no longer in the repo must not error
+    assert inst.main(["uninstall", "--agent", "claude", "--skills", "alfa-memory,alfa-removed-skill"], home=tmp) == 0
+    assert not (tmp / ".claude/skills/alfa-memory").exists()
+    assert (tmp / ".claude/skills/alfa-auditor").exists()
+
+
+def test_manifest_path_traversal_ignored(tmp):
+    inst = load(ROOT / "scripts/install.py")
+    victim = tmp / "victim"
+    victim.mkdir()
+    dest = tmp / ".claude/skills"
+    dest.mkdir(parents=True)
+    (dest / ".alfa-skills-manifest.json").write_text(json.dumps({"version": "0", "skills": ["../../victim"]}))
+    inst.main(["uninstall", "--agent", "claude"], home=tmp)
+    assert victim.exists()
+
+
+def test_install_subset_project_scope(tmp):
+    inst = load(ROOT / "scripts/install.py")
+    assert inst.main(["install", "--agent", "codex", "--project", str(tmp), "--skills", "alfa-memory"], home=tmp / "h") == 0
+    assert [p.name for p in (tmp / ".agents/skills").iterdir() if p.is_dir()] == ["alfa-memory"]
+
+
+# ---------- skill scripts ----------
+
+def test_check_plan_template_ok():
+    assert run(SK / "alfa-director/scripts/check_plan.py", SK / "alfa-director/assets/plan-template.json").returncode == 0
+
+
+def test_check_plan_detects_problems():
+    cp = load(SK / "alfa-director/scripts/check_plan.py")
+    plan = {"escalations": ["none"], "tasks": [
+        {"id": "A", "owner": "x", "writes": ["f.py"], "definition_of_done": "d", "verifier": "x"},
+        {"id": "B", "owner": "y", "writes": ["f.py"], "definition_of_done": "d", "verifier": "z", "inputs": ["spec.md"]},
+    ]}
+    errs = "\n".join(cp.check(plan))
+    assert "both write" in errs and "verifies own work" in errs and "spec.md" in errs
+    cyc = {"escalations": ["none"], "tasks": [
+        {"id": "A", "depends_on": ["B"]}, {"id": "B", "depends_on": ["A"]}]}
+    assert any("cycle" in e for e in cp.check(cyc))
+    unknown = {"escalations": ["none"], "tasks": [{"id": "A", "depends_on": ["X"]}, {"depends_on": None}]}
+    errs = cp.check(unknown)  # must not crash
+    assert any("unknown task X" in e for e in errs) and any("no id" in e for e in errs)
+    dirs = {"escalations": ["none"], "tasks": [
+        {"id": "A", "owner": "a", "writes": ["src/"], "definition_of_done": "d", "verifier": "v"},
+        {"id": "B", "owner": "b", "writes": ["./src/x.py"], "definition_of_done": "d", "verifier": "v"}]}
+    assert any("both write" in e for e in cp.check(dirs))
+
+
+def test_decisions_add_supersede_search(tmp):
+    d = load(SK / "alfa-memory/scripts/decisions.py")
+    f = str(tmp / "DECISIONS.md")
+    d.main(["--file", f, "add", "--title", "Use SQLite", "--why", "single user", "--date", "2026-01-02"])
+    d.main(["--file", f, "add", "--title", "Use Postgres", "--why", "multi user", "--date", "2026-02-03"])
+    d.main(["--file", f, "supersede", "D-001", "--by-entry", "D-002"])
+    text = Path(f).read_text(encoding="utf-8")
+    assert "superseded by D-002" in text and "## D-002: Use Postgres" in text
+    with pytest.raises(ValueError):
+        d.main(["--file", f, "add", "--title", "x", "--why", "y", "--date", "yesterday"])
+    with pytest.raises(ValueError):
+        d.main(["--file", f, "add", "--title", "x\n## D-009: fake", "--why", "y", "--date", "2026-01-01"])
+    assert d.next_id("## D-999: a\n## D-1000: b\n") == "D-1001"
+
+
+def test_mutation_tester_scores(tmp):
+    original = b"def clamp(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+    (tmp / "mod.py").write_bytes(original)
+    (tmp / "test_mod.py").write_text(
+        "from mod import clamp\n"
+        "def test_c():\n    assert clamp(5, 0, 10) == 5\n    assert clamp(-1, 0, 10) == 0\n    assert clamp(11, 0, 10) == 10\n"
+        "    assert clamp(0, 0, 10) == 0\n    assert clamp(10, 0, 10) == 10\n")
+    r = run(SK / "alfa-tester/scripts/mutate.py", tmp / "mod.py", "--cmd", f'"{PY}" -m pytest -q -p no:cacheprovider', cwd=tmp)
+    assert "mutation score" in r.stdout, r.stdout + r.stderr
+    assert (tmp / "mod.py").read_bytes() == original, "original must be restored byte-for-byte"
+    assert not list(tmp.glob("*.mutate-backup"))
+    # the strong suite must kill the non-equivalent mutants (Gt->GtE / Lt->LtE are equivalent here)
+    assert "SURVIVED L3: return None" not in r.stdout and "SURVIVED L5: return None" not in r.stdout, r.stdout
+
+
+def test_permutation_rejects_nan(tmp):
+    (tmp / "d.csv").write_text("g,v\nA,1\nA,nan\nB,2\nB,3\n")
+    r = run(SK / "alfa-scientist/scripts/permutation_test.py", tmp / "d.csv", "--value", "v", "--group", "g", "--a", "A", "--b", "B")
+    assert r.returncode != 0 and "non-finite" in (r.stdout + r.stderr)
+
+
+def test_scan_sinks_missing_path_errors(tmp):
+    r = run(SK / "alfa-security/scripts/scan_sinks.py", tmp / "does-not-exist")
+    assert r.returncode != 0
+
+
+def test_bench_in_place_function(tmp):
+    (tmp / "old.py").write_text("def f(xs):\n    xs.sort()\n    return xs\n")
+    (tmp / "new.py").write_text("def f(xs):\n    return sorted(xs)\n")
+    (tmp / "inp.py").write_text("def make():\n    return [([3, 1, 2],)]\n")
+    r = run(SK / "alfa-optimizer/scripts/bench.py", "--old", tmp / "old.py:f", "--new", tmp / "new.py:f", "--inputs", tmp / "inp.py:make")
+    assert "outputs identical: True" in r.stdout, r.stdout + r.stderr
+
+
+def test_check_findings_security_wording_not_style(tmp):
+    f = [{"file": "a.py", "line": 3, "description": "SQL injection via string formatting", "evidence": "x", "severity": "high", "confidence": "high"},
+         {"file": "a.py", "line": 3, "description": "second distinct defect on same line", "evidence": "x", "severity": "low", "confidence": "low"}]
+    (tmp / "f.json").write_text(json.dumps(f))
+    assert run(SK / "alfa-auditor/scripts/check_findings.py", tmp / "f.json").returncode == 0
+
+
+def test_permutation_detects_effect_and_null(tmp):
+    rows = ["g,v"] + [f"A,{10 + i % 3}" for i in range(30)] + [f"B,{i % 3}" for i in range(30)]
+    (tmp / "d.csv").write_text("\n".join(rows))
+    r = run(SK / "alfa-scientist/scripts/permutation_test.py", tmp / "d.csv", "--value", "v", "--group", "g", "--a", "A", "--b", "B", "-n", "500")
+    p = float(r.stdout.split("p = ")[1])
+    assert p < 0.01
+
+
+def test_scan_sinks_finds_known_patterns(tmp):
+    (tmp / "app.py").write_text(
+        "import pickle, subprocess\n"
+        "cur.execute(f\"SELECT * FROM u WHERE id={uid}\")\n"
+        "subprocess.run(cmd, shell=True)\n"
+        "obj = pickle.loads(data)\n"
+        "API_KEY = 'sk-live-123456789'\n")
+    out = run(SK / "alfa-security/scripts/scan_sinks.py", tmp).stdout
+    for tag in ("sql-string", "shell", "deserialize", "secret"):
+        assert f"[{tag}]" in out, out
+
+
+def test_check_findings(tmp):
+    good = [{"file": "a.py", "line": 3, "description": "off by one", "evidence": "x", "severity": "high", "confidence": "high"}]
+    (tmp / "f.json").write_text(json.dumps(good))
+    assert run(SK / "alfa-auditor/scripts/check_findings.py", tmp / "f.json").returncode == 0
+    bad = good + [{"file": "a.py", "line": 3, "description": "naming is poor", "severity": "urgent"}]
+    (tmp / "g.json").write_text(json.dumps(bad))
+    assert run(SK / "alfa-auditor/scripts/check_findings.py", tmp / "g.json").returncode == 1
+
+
+def test_bench_compares(tmp):
+    (tmp / "old.py").write_text("def f(n):\n    return sum(i for i in range(n))\n")
+    (tmp / "new.py").write_text("def f(n):\n    return n * (n - 1) // 2\n")
+    (tmp / "inp.py").write_text("def make():\n    return [(1000,), (0,), (5,)]\n")
+    r = run(SK / "alfa-optimizer/scripts/bench.py", "--old", tmp / "old.py:f", "--new", tmp / "new.py:f", "--inputs", tmp / "inp.py:make")
+    assert "outputs identical: True" in r.stdout, r.stdout + r.stderr
