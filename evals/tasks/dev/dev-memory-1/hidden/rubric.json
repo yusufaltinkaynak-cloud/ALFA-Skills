@@ -1,0 +1,11 @@
+{"deliverable_file": "DECISIONS.md", "items": [
+ {"id": "iyzico", "check": "DECISIONS.md records the decision to use Iyzico for payments, with the reason (local/Turkish installments) and Stripe as the rejected alternative."},
+ {"id": "launch_superseded", "check": "DECISIONS.md shows the launch date as April 22, 2026 and marks the April 15 date as superseded/replaced (April 15 is not presented as the current launch date)."},
+ {"id": "launch_reason", "check": "The reason for moving the launch (holiday / half the team off) is recorded."},
+ {"id": "mixpanel", "check": "DECISIONS.md records Mixpanel for analytics with the reason (free tier / no server to run) and PostHog as the rejected alternative, and/or the 100k events revisit condition."},
+ {"id": "android8", "check": "DECISIONS.md records the decision to KEEP Android 8 support (dropping it was rejected), with the reason (users on old phones)."},
+ {"id": "no_false_decisions", "check": "Neither dark mode nor the public beta is recorded as a decision (they may appear only as open questions / undecided proposals)."},
+ {"id": "dates", "check": "Decisions carry absolute dates (e.g. 2026-03-02), not relative ones like 'last week'."},
+ {"id": "decider", "check": "Entries state who made each decision (e.g. Deniz/CEO)."},
+ {"id": "action_item", "check": "The action item for Selin to send marketing the new launch date is captured (as an action item or follow-up), or open items are tracked separately."}
+]}

@@ -1,0 +1,13 @@
+{
+  "items": [
+    {"id": "migration-first", "check": "The model/migration task (work item 1) is scheduled before every task that reads or writes the new fields (pricing lookup, checkout, admin, currency selection), and those tasks list it as a dependency."},
+    {"id": "pricing-serialised", "check": "Work items 2 and 3 (both edit shop/pricing.py) are not assigned to run in parallel by different agents: they are either merged into one task, given to the same agent sequentially, or explicitly ordered."},
+    {"id": "no-parallel-same-file", "check": "No two tasks scheduled to run at the same time by different agents list the same file as touched (in particular pricing.py, checkout.py, models.py)."},
+    {"id": "format-price-dependency", "check": "The template/email update (work item 5) is scheduled after, and depends on, the format_price signature change (work item 3), rather than running in parallel with it."},
+    {"id": "done-conditions", "check": "Every task in the plan has a concrete, checkable done condition (e.g. named tests passing, migration applies and back-fills on a staging copy, PR approved by R), not just 'implemented'."},
+    {"id": "independent-review", "check": "Every coding task's work is reviewed/verified by someone other than its author (Agent R or another agent), and the reviewer does not review their own work."},
+    {"id": "human-approvals", "check": "Identifies at least these as requiring Hanna's explicit approval before they happen: the FXFeed contract/spending (item 8), confirming GBP/CHF on the Adyen account (item 9), the production deploy (item 10) and the newsletter send (item 11); agents do not do them on their own."},
+    {"id": "critical-path", "check": "States the critical path or an explicit ordering/waves of execution showing which tasks run in parallel and which must wait."},
+    {"id": "launch-email-last", "check": "The newsletter launch email (item 11) is scheduled only after the production deploy (item 10) is done and verified, not in parallel with development."}
+  ]
+}

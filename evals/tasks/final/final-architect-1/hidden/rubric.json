@@ -1,0 +1,13 @@
+{
+  "items": [
+    {"id": "offline-first", "check": "The recommended design lets each practice keep doing lookups, notes, diary and prescriptions with no internet connection (e.g. a local database/server at each practice with later synchronisation); it does not recommend any option whose core clinical workflow requires an always-on internet connection."},
+    {"id": "no-third-party-cloud", "check": "The recommendation does not host clinical data or backups on a third-party cloud/SaaS provider; data stays on owned hardware (practice PCs and/or the Inverness head-office server), including the backup strategy."},
+    {"id": "rejects-k8s-saas", "check": "Explicitly evaluates and rejects both pitched options (cloud microservices/Kubernetes SaaS and the hosted multi-tenant product), giving for each a reason tied to the stated constraints (offline, data residency, maintainer skills or budget)."},
+    {"id": "fits-hardware", "check": "States how the design fits the existing hardware: names what runs on the 8 GB back-office PC versus the 4 GB laptops (e.g. no heavy runtime on the laptops)."},
+    {"id": "sync-conflicts", "check": "Describes how practices synchronise with head office/each other after an outage AND how conflicting edits to the same record are handled (e.g. per-record ownership, append-only notes, last-writer rules with review)."},
+    {"id": "sizing", "check": "Gives storage/volume sizing derived from the brief's numbers, with an image-storage estimate in the right range (about 260*0.15*3 MB*250 days = roughly 29 GB of images per year, ~200-300 GB over 7 years) and notes text data is small by comparison."},
+    {"id": "maintainability", "check": "Explicitly addresses the one-day-a-week maintainer (e.g. chooses technology they know such as Windows services/SQL/Python, avoids containers/orchestration, describes automated backups/updates or monitoring they can handle)."},
+    {"id": "risks-mitigations", "check": "Lists at least three concrete risks of the recommended design, each paired with a mitigation (e.g. sync bugs, practice PC disk failure, cross-practice lookup unavailable while offline)."},
+    {"id": "exit-path", "check": "States the reversal cost or exit/migration path (e.g. how data could be exported or the design moved to another platform later, or which decisions are expensive to undo)."}
+  ]
+}

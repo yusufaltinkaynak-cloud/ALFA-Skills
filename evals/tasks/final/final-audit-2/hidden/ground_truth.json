@@ -1,0 +1,68 @@
+{
+  "line_tolerance": 2,
+  "bugs": [
+    {
+      "id": "B1",
+      "file": "clinic/hours.py",
+      "lines": [
+        33,
+        38
+      ],
+      "desc": "OpeningHours aliases module-level DEFAULT_HOURS and mutates it with overrides; one clinic's overrides leak into every other clinic (and later instances)."
+    },
+    {
+      "id": "B2",
+      "file": "clinic/hours.py",
+      "lines": [
+        65,
+        65
+      ],
+      "desc": "slots uses < so the last slot that ends exactly at closing time is never offered (should be <=)."
+    },
+    {
+      "id": "B3",
+      "file": "clinic/hours.py",
+      "lines": [
+        74,
+        74
+      ],
+      "desc": "parse_local treats front-desk local time as UTC; should attach CLINIC_TZ. Times are shifted by 1-2 hours."
+    },
+    {
+      "id": "B4",
+      "file": "clinic/booking.py",
+      "lines": [
+        39,
+        39
+      ],
+      "desc": "appointments is a class attribute shared by all Calendar instances; every clinic sees/conflicts with every other clinic's appointments."
+    },
+    {
+      "id": "B5",
+      "file": "clinic/booking.py",
+      "lines": [
+        56,
+        56
+      ],
+      "desc": "Conflict check only detects bookings that start inside an existing one; a new booking starting before and running into (or spanning) an existing one is accepted -> double booking. Should be start < a.end and a.start < end."
+    },
+    {
+      "id": "B6",
+      "file": "clinic/booking.py",
+      "lines": [
+        89,
+        89
+      ],
+      "desc": "fee uses round() (banker's rounding to nearest) instead of ceil; every started 15-minute block must be billed (e.g. 20 min -> 2 blocks, round gives 1)."
+    },
+    {
+      "id": "B7",
+      "file": "clinic/booking.py",
+      "lines": [
+        106,
+        108
+      ],
+      "desc": "purge_cancelled removes from the list while iterating over it, skipping the element after each removal; consecutive cancelled appointments survive and the count is wrong."
+    }
+  ]
+}

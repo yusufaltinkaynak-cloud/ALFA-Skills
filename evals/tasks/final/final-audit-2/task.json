@@ -1,0 +1,7 @@
+{
+  "id": "final-audit-2",
+  "skill": "alfa-auditor",
+  "type": "findings",
+  "prompt_file": "prompt.md",
+  "grader": {}
+}

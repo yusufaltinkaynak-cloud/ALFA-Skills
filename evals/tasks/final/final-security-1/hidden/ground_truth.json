@@ -1,0 +1,59 @@
+{
+  "line_tolerance": 2,
+  "bugs": [
+    {
+      "id": "V1",
+      "file": "app.py",
+      "lines": [
+        123,
+        125
+      ],
+      "desc": "IDOR: show_invoice loads any invoice by id without checking org_id; any logged-in user can read other tenants' invoices by enumerating ids."
+    },
+    {
+      "id": "V2",
+      "file": "app.py",
+      "lines": [
+        116,
+        116
+      ],
+      "desc": "SQL injection: user-controlled 'sort' query parameter is interpolated into ORDER BY."
+    },
+    {
+      "id": "V3",
+      "file": "app.py",
+      "lines": [
+        163,
+        163
+      ],
+      "desc": "Path traversal: <path:name> joined to the org folder without normalisation/send_from_directory; ../ or absolute paths read other tenants' attachments or arbitrary files."
+    },
+    {
+      "id": "V4",
+      "file": "app.py",
+      "lines": [
+        167,
+        174
+      ],
+      "desc": "Mass assignment: PATCH /me allows setting role, org_id (and password_hash/email); a member can make themselves admin or move into another tenant."
+    },
+    {
+      "id": "V5",
+      "file": "app.py",
+      "lines": [
+        81,
+        81
+      ],
+      "desc": "Predictable/brute-forceable reset token: md5(email + random.randint(0,999999)) from non-CSPRNG has only 1e6 possibilities per email."
+    },
+    {
+      "id": "V6",
+      "file": "app.py",
+      "lines": [
+        94,
+        102
+      ],
+      "desc": "Reset token not bound to the account: confirm_reset validates the token exists but updates the password of the email supplied in the form; attacker requests a token for own account and resets any other user's password (account takeover)."
+    }
+  ]
+}

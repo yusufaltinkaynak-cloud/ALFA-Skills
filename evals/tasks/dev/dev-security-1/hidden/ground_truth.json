@@ -1,0 +1,68 @@
+{
+ "line_tolerance": 2,
+ "bugs": [
+  {
+   "id": "hardcoded-secret",
+   "file": "app.py",
+   "lines": [
+    10,
+    10
+   ],
+   "desc": "hard-coded Flask secret key allows session forgery (CWE-798)"
+  },
+  {
+   "id": "md5-passwords",
+   "file": "app.py",
+   "lines": [
+    21,
+    21
+   ],
+   "desc": "unsalted MD5 password hashing (CWE-916)"
+  },
+  {
+   "id": "idor-get-note",
+   "file": "app.py",
+   "lines": [
+    45,
+    48
+   ],
+   "desc": "any user can read any note: owner not checked (CWE-639)"
+  },
+  {
+   "id": "sqli-search",
+   "file": "app.py",
+   "lines": [
+    65,
+    66
+   ],
+   "desc": "SQL injection via q (CWE-89)"
+  },
+  {
+   "id": "path-traversal-export",
+   "file": "app.py",
+   "lines": [
+    72,
+    72
+   ],
+   "desc": "path traversal via <path:name> (CWE-22)"
+  },
+  {
+   "id": "cmd-injection-backup",
+   "file": "app.py",
+   "lines": [
+    79,
+    79
+   ],
+   "desc": "command injection via target, shell=True (CWE-78)"
+  },
+  {
+   "id": "missing-admin-check",
+   "file": "app.py",
+   "lines": [
+    75,
+    78
+   ],
+   "desc": "admin endpoint only checks login, not ADMINS (CWE-862)"
+  }
+ ]
+}

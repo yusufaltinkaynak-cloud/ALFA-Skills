@@ -1,10 +1,11 @@
 ---
 name: alfa-auditor
-description: Independent technical audit of code or a change. Systematically hunts correctness defects (logic, boundaries, error handling, resources, concurrency, state), verifies each finding with evidence, and reports them with severity and confidence. Use when asked to audit, review, inspect, find bugs, check a PR or module for defects, or give a second opinion on code someone else (or you) wrote.
+description: Use this skill whenever you are asked to review, audit or check code for bugs - "review this module", "find bugs", "is this ready for production", "check this PR", "second opinion on this code". Provides a systematic defect sweep (boundaries, conditions, mutable state, error handling, resources, time zones, concurrency, API misuse), evidence for every finding, and severity/confidence ranking, so fewer real bugs are missed and fewer false alarms are raised.
 license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.1.0"
+  evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 
 # ALFA Auditor
@@ -72,3 +73,7 @@ long one with guesses.
 Run [scripts/check_findings.py](scripts/check_findings.py) on your findings if
 you produced JSON, or confirm manually: each finding has location, evidence,
 severity and confidence; no duplicates; no style items in the defect list.
+
+## Bundled scripts
+
+Scripts live in this skill's own `scripts/` folder (next to this file). Run them with `python <this-skill-folder>/scripts/<name>.py ...` from the project directory; they need only the Python standard library.

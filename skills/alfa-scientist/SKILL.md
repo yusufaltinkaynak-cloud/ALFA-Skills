@@ -5,6 +5,7 @@ license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.1.0"
+  evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 
 # ALFA Scientist
@@ -56,3 +57,7 @@ real until the evidence survives the controls below.
   silently.
 - Do the arithmetic. If you can run code, compute the numbers instead of
   estimating them by eye.
+
+## Bundled scripts
+
+Scripts live in this skill's own `scripts/` folder (next to this file). Run them with `python <this-skill-folder>/scripts/<name>.py ...` from the project directory; they need only the Python standard library.

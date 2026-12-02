@@ -1,0 +1,12 @@
+{
+  "id": "final-tests-2",
+  "skill": "alfa-tester",
+  "type": "tests",
+  "prompt_file": "prompt.md",
+  "grader": {
+    "module": "durations.py",
+    "support_files": [
+      "pytest.ini"
+    ]
+  }
+}

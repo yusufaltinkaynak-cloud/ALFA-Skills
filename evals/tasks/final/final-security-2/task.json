@@ -1,0 +1,7 @@
+{
+  "id": "final-security-2",
+  "skill": "alfa-security",
+  "type": "findings",
+  "prompt_file": "prompt.md",
+  "grader": {}
+}

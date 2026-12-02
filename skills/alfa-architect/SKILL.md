@@ -5,6 +5,7 @@ license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.1.0"
+  evaluation: "experimental, most promising (see docs/EVALUATION.md)"
 ---
 
 # ALFA Architect

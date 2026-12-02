@@ -1,0 +1,39 @@
+#product-sync chat export — "Lumen" mobile app
+(times are Europe/Istanbul)
+
+--- Monday 2026-03-02 ---
+09:12 Deniz (CEO): morning all. agenda: payments provider, launch date, analytics.
+09:13 Mert (eng lead): for payments I looked at Stripe and Iyzico. Iyzico supports local installments which our TR users expect.
+09:15 Selin (product): Stripe has nicer docs though
+09:16 Mert: true, but Stripe doesn't do Turkish installments for our merchant type
+09:18 Deniz: ok let's go with Iyzico. decided.
+09:19 Selin: noted
+09:21 Mert: what about the launch date? I'd say April 15
+09:22 Selin: maybe we could also do a public beta in March?
+09:23 Deniz: let's think about the beta. launch target April 15 is agreed.
+09:25 Selin: analytics — maybe Mixpanel? or we self-host PostHog?
+09:26 Mert: PostHog self-hosted means we run another server, I'd rather not right now
+09:27 Deniz: let's revisit analytics next week
+09:30 Mert: one more thing, should we drop Android 8 support? it's 3% of users
+09:31 Deniz: no. we keep Android 8, our Anatolian user base is on old phones. not dropping it.
+09:32 Mert: ok
+
+--- Thursday 2026-03-05 ---
+14:02 Selin: user interviews done, people want dark mode
+14:03 Mert: could squeeze it in for April maybe?
+14:05 Deniz: nice idea, not a priority. no decision on dark mode now.
+14:10 Mert: heads up, Apple review times are ~3 days currently
+14:12 Mert: also I realised April 15 is during Ramadan Bayram holiday this year, half the team is off
+14:14 Deniz: good catch. then we move launch to April 22. that replaces the 15th.
+14:15 Selin: I'll tell marketing
+14:16 Deniz: Selin please send marketing the new date by Friday
+14:17 Selin: will do
+
+--- Monday 2026-03-09 ---
+10:01 Deniz: analytics?
+10:03 Mert: Mixpanel free tier covers us until 100k events/month, no server to run
+10:04 Selin: and PostHog?
+10:05 Mert: still needs a server, and we'd be on call for it
+10:06 Deniz: Mixpanel then, we can reconsider at 100k events. decided.
+10:08 Selin: what about the beta idea from last week?
+10:09 Deniz: still thinking. let's not commit to anything yet.

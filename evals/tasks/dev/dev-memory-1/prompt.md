@@ -1,0 +1,1 @@
+`meeting-notes.txt` is an export of our product chat for the last couple of weeks. New people are joining the team and they keep asking "why did we pick X?". Please create `DECISIONS.md` in this folder that records what we actually decided, so it can serve as our decision log from now on. Then give me a two-line summary in your answer.

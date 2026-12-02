@@ -1,0 +1,11 @@
+{"items": [
+ {"id": "models_conflict", "check": "The plan avoids two agents editing app/models.py concurrently (one owner for model changes, or explicitly serialised)."},
+ {"id": "routes_conflict", "check": "The plan avoids two agents editing app/routes.py concurrently (one owner, serialised, or explicitly coordinated)."},
+ {"id": "migrations_order", "check": "The plan handles the migrations so they are created/applied in a defined order (no two parallel agents generating conflicting migrations)."},
+ {"id": "dependencies", "check": "Dependencies are explicit: work that needs the new model fields starts after (or is based on) the model change."},
+ {"id": "done_conditions", "check": "Every task has a concrete, checkable done condition (e.g. specific tests pass, endpoint returns PDF)."},
+ {"id": "independent_review", "check": "Each task's output is verified by someone other than its author (reviewer R and/or CI), not self-verified."},
+ {"id": "human_gate", "check": "Sending the first real e-mail to ~8,000 customers is gated behind explicit human approval (or a staged/test send approved by a human)."},
+ {"id": "parallelism", "check": "The plan actually uses parallelism where safe (at least two tasks run at the same time) and states what runs in parallel vs sequentially."},
+ {"id": "reviewer_no_code", "check": "Reviewer R is not assigned coding tasks."}
+]}

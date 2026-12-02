@@ -1,0 +1,68 @@
+{
+  "line_tolerance": 2,
+  "bugs": [
+    {
+      "id": "B1",
+      "file": "inventory.py",
+      "lines": [
+        53,
+        57
+      ],
+      "desc": "Mutable default argument tags=[] is stored directly; add_tag mutates the shared list so all Items created without tags share tags."
+    },
+    {
+      "id": "B2",
+      "file": "inventory.py",
+      "lines": [
+        70,
+        70
+      ],
+      "desc": "needs_reorder uses < but docstring says 'at or below' (should be <=); item exactly at reorder point is not reported."
+    },
+    {
+      "id": "B3",
+      "file": "inventory.py",
+      "lines": [
+        102,
+        102
+      ],
+      "desc": "pick sorts lots with reverse=True, consuming latest-expiring (and no-expiry) lots first; FEFO requires ascending expiry."
+    },
+    {
+      "id": "B4",
+      "file": "inventory.py",
+      "lines": [
+        117,
+        117
+      ],
+      "desc": "value_of truncates (ROUND_DOWN) instead of rounding to nearest cent half-up as documented."
+    },
+    {
+      "id": "B5",
+      "file": "inventory.py",
+      "lines": [
+        151,
+        151
+      ],
+      "desc": "snapshot is a shallow copy holding the same Item objects; later picks/receipts mutate them so changes_since always sees zero delta for existing SKUs."
+    },
+    {
+      "id": "B6",
+      "file": "inventory.py",
+      "lines": [
+        169,
+        180
+      ],
+      "desc": "load_csv opens file without with/try-finally; file handle leaks when header check raises or a row fails to parse."
+    },
+    {
+      "id": "B7",
+      "file": "inventory.py",
+      "lines": [
+        206,
+        208
+      ],
+      "desc": "save_snapshot swallows OSError (logged at debug) and still returns True; caller believes snapshot was saved; temp file left behind."
+    }
+  ]
+}

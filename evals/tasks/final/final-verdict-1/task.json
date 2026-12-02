@@ -1,0 +1,7 @@
+{
+  "id": "final-verdict-1",
+  "skill": "alfa-scientist",
+  "type": "verdict",
+  "prompt_file": "prompt.md",
+  "grader": {}
+}

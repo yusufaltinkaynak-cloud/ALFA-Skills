@@ -1,0 +1,13 @@
+{
+  "items": [
+    {"id": "spec-not-parallel", "check": "The pagination and exports changes to api/openapi.yaml are not done in parallel by two different agents: either one agent owns all spec edits, or the spec edits are explicitly sequenced/merged in a stated order."},
+    {"id": "no-parallel-same-file", "check": "No two tasks scheduled at the same time by different agents list the same file as touched (in particular api/openapi.yaml, api/pagination.py, CHANGELOG.md)."},
+    {"id": "sdk-after-spec", "check": "SDK regeneration (`make sdk`) and generated reference docs (`make docs`) are scheduled after BOTH spec changes are final/merged, and nobody hand-edits sdk/python or sdk/typescript/src/gen."},
+    {"id": "paginate-ts-dependency", "check": "The hand-written sdk/typescript/src/paginate.ts update is scheduled after (and depends on) the cursor pagination design/implementation in api/pagination.py and the spec."},
+    {"id": "backward-compat", "check": "At least one task's done condition explicitly checks that the old page/per_page parameters still work unchanged (e.g. regression/contract tests for offset pagination)."},
+    {"id": "done-conditions", "check": "Every task in the plan has a concrete, checkable done condition (named tests, contract tests green on staging, generated diff reviewed, etc.)."},
+    {"id": "independent-review", "check": "Every coding/docs task is reviewed or verified by someone other than its author (Agent Q or another agent); Q does not author feature code it then reviews."},
+    {"id": "human-approvals", "check": "Identifies Jonas's approval as required before: the object-storage bucket spend, publishing to PyPI/npm, the production deploy, and the customer announcement; agents do not do these themselves."},
+    {"id": "order-of-release", "check": "States an ordering/critical path in which packages are published only after contract tests pass on staging, and the customer announcement goes out only after production deploy and SDK publish."}
+  ]
+}

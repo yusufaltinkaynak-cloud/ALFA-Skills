@@ -1,0 +1,67 @@
+#release-planning — export (Fieldnote mobile app)
+times are Europe/Berlin
+
+=== Monday 2 February 2026 ===
+[09:12] lena (PM): morning all. agenda for this week: 3.0 date, Android support matrix, payments, offline sync
+[09:14] tom (iOS): before we start, can we get dark mode into 3.0? designers have had the mocks ready since december
+[09:15] lena (PM): let's think about it, it's not on the 3.0 scope doc
+[09:15] marco (Android): dark mode on android is maybe 2 weeks with all the custom views
+[09:17] lena (PM): ok parking that. date first. we said 2 March in the roadmap
+[09:20] priya (QA): 2 March is not realistic. the adyen SDK v5 migration landed friday and I haven't even started regression on payments
+[09:21] marco (Android): +1, the new 3DS flow breaks on two of our test devices
+[09:24] lena (PM): how much more time do you need?
+[09:25] priya (QA): two weeks of regression minimum, plus a week of beta
+[09:26] lena (PM): let me check with sales whether anything is promised for early march. back tomorrow
+[09:40] tom (iOS): random thought: should we just move to Stripe Checkout? their SDK is way nicer than adyen's
+[09:41] marco (Android): honestly yes, I'd love that
+[09:43] lena (PM): put it on the list for thursday, I'll ask finance
+
+=== Tuesday 3 February 2026 ===
+[10:02] lena (PM): sales confirmed nothing contractual depends on 2 March. so: we move the 3.0 release to Monday the 16th of next month. Priya gets her two weeks of regression + a beta week
+[10:03] priya (QA): 👍
+[10:03] tom (iOS): 👍
+[10:05] lena (PM): next: Android 9. Marco?
+[10:08] marco (Android): Android 9 is 2.1% of active users and responsible for ~30% of camera crashes (old CameraX workaround). I propose we drop Android 9 in 3.0 and set minSdk 29
+[10:10] lena (PM): any objections? ... none. ok, decided: 3.0 drops Android 9 support, minSdk 29
+[10:11] lena (PM): marco can you prep the play store / minSdk change
+[10:11] marco (Android): yep, will do it this week
+[10:15] tom (iOS): while we're at it, what about renaming the app to "Fieldnote Pro" for 3.0? feels like a big release
+[10:17] lena (PM): that's a marketing call, let's ask them to weigh in. not deciding that here
+[10:18] tom (iOS): fair
+
+=== Thursday 5 February 2026 ===
+[14:00] lena (PM): payments. finance came back on the stripe idea
+[14:02] lena (PM): our adyen contract runs until march 2027 with a minimum volume commitment, and switching now would mean redoing the PCI paperwork plus re-certifying with our two marketplace partners
+[14:03] lena (PM): so no, we are not moving to Stripe Checkout. we stay on adyen for 3.0 and for the foreseeable future. topic closed
+[14:04] marco (Android): sad but understood
+[14:04] tom (iOS): ok
+[14:10] lena (PM): offline sync. priya where are we
+[14:12] priya (QA): still 4 open conflict bugs, two of them lose data when two people edit the same note offline. I would not ship it on by default
+[14:13] marco (Android): we could ship it behind a feature flag, off by default, and let people opt in as beta
+[14:15] lena (PM): I like that. agreed: offline sync ships in 3.0 behind a flag, off by default, opt-in beta from settings. we turn it on by default only once the data-loss bugs are fixed
+[14:16] priya (QA): works for me
+[14:20] tom (iOS): one more process idea: weekly release train after 3.0? every tuesday, whatever is merged goes out
+[14:22] marco (Android): interesting, but play store review times are unpredictable
+[14:23] lena (PM): let's discuss after 3.0 is out
+[14:30] tom (iOS): also dark mode — still want it in 3.0 if possible 🙏
+[14:31] lena (PM): I hear you. no decision yet
+
+=== Monday 9 February 2026 ===
+[11:05] sven (Sales): heads up, Hartmann Logistics (our biggest B2B account) just told me their 400 warehouse scanners are on Android 9 and they can't upgrade before summer
+[11:06] sven (Sales): if 3.0 drops Android 9 they lose app updates, and their renewal is in April
+[11:09] marco (Android): oof. the minSdk change is in a branch, not merged yet
+[11:12] lena (PM): ok let's not merge that. I'll talk to sven and marco tomorrow
+
+=== Tuesday 10 February 2026 ===
+[09:30] lena (PM): after talking to sven and marco: we reverse last week's decision. 3.0 keeps Android 9 support. we will drop Android 9 at the earliest at the end of June 2026, after Hartmann has migrated their scanners
+[09:31] lena (PM): marco please close the minSdk branch, no play store change needed now
+[09:32] marco (Android): closing it. I'll keep the CameraX workaround and add a crash-rate alert for API 28 instead
+[09:33] lena (PM): 👍
+[09:40] lena (PM): priya, can you email the beta testers about the offline sync opt-in by Thursday? they need to know it's in settings and that it's beta
+[09:41] priya (QA): sure, will send it by thursday
+[09:45] tom (iOS): did we ever decide dark mode?
+[09:46] lena (PM): no. design review next sprint, we'll see
+[09:50] marco (Android): btw I think we should also bump the min iOS version to 16
+[09:51] tom (iOS): that's my side, and no — 15 is still 9% of our iOS users
+[09:52] marco (Android): fair, just asking
+[09:55] lena (PM): ok that's all for this week. thanks everyone

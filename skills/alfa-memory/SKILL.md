@@ -5,6 +5,7 @@ license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.1.0"
+  evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 
 # ALFA Memory
@@ -50,3 +51,7 @@ message often reverses an earlier "decision".
 - Keep secrets, credentials and personal data out of the log.
 - One decision per entry; link related entries by id.
 - Never rewrite or delete old entries; supersede them.
+
+## Bundled scripts
+
+Scripts live in this skill's own `scripts/` folder (next to this file). Run them with `python <this-skill-folder>/scripts/<name>.py ...` from the project directory; they need only the Python standard library.

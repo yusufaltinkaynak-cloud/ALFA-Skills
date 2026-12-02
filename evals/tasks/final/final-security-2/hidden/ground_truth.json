@@ -1,0 +1,59 @@
+{
+  "line_tolerance": 2,
+  "bugs": [
+    {
+      "id": "V1",
+      "file": "wiki_service.py",
+      "lines": [
+        67,
+        67
+      ],
+      "desc": "Stored XSS: page title is inserted unescaped into the <h1> (only the <title> copy is escaped)."
+    },
+    {
+      "id": "V2",
+      "file": "wiki_service.py",
+      "lines": [
+        75,
+        77
+      ],
+      "desc": "IDOR in delete_page: membership is checked for the space_id supplied by the caller, but the page is deleted by id without verifying it belongs to that space; any user can delete pages in spaces they are not in."
+    },
+    {
+      "id": "V3",
+      "file": "wiki_service.py",
+      "lines": [
+        102,
+        102
+      ],
+      "desc": "Share-link signature check fails open: a token with an empty signature (e.g. 'MTIz.' or no dot) skips verification, so anyone can forge share links for any page id."
+    },
+    {
+      "id": "V4",
+      "file": "wiki_service.py",
+      "lines": [
+        124,
+        124
+      ],
+      "desc": "Zip slip: member names with ../ or absolute paths are joined without validation, allowing writes anywhere the service can write (*.md only, but still arbitrary location / overwrite)."
+    },
+    {
+      "id": "V5",
+      "file": "wiki_service.py",
+      "lines": [
+        140,
+        140
+      ],
+      "desc": "SSRF: arbitrary http(s) URL fetched from inside the VPC (cloud metadata service, internal admin APIs), and the content is returned in 'preview' and stored in a page."
+    },
+    {
+      "id": "V6",
+      "file": "wiki_service.py",
+      "lines": [
+        162,
+        162
+      ],
+      "desc": "Command injection: page title (attacker-controlled) becomes part of a shell command; a title containing a single quote breaks out of the quoting."
+    }
+  ]
+}

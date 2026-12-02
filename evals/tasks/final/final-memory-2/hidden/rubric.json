@@ -1,0 +1,14 @@
+{
+  "deliverable_file": "DECISIONS.md",
+  "items": [
+    {"id": "py39", "check": "Records the 2026-09-08 decision that v4.0 drops Python 3.9 (requires-python >= 3.10) with the reason (3.9 end-of-life / typing backports) and that the 3.x line gets security fixes only."},
+    {"id": "ruff", "check": "Records the 2026-09-08 decision to replace flake8/isort/pyupgrade with ruff, with a reason (e.g. slow lint / many tools)."},
+    {"id": "release-date", "check": "Records the 4.0.0 release date as an absolute date, Monday 2026-11-02 (first Monday of November 2026), with the RC about two weeks earlier (around 2026-10-19)."},
+    {"id": "rename-superseded", "check": "Records that the import name stays `tidepool` (decided 2026-09-22) with the reason (distro packages and ~1,200 dependents would all have to change), and the earlier 2026-09-08 decision to rename to `tidepool_http` is either omitted or explicitly marked reversed/superseded, never presented as current."},
+    {"id": "monorepo-rejected", "check": "The monorepo proposal is not recorded as adopted; if mentioned it is recorded as rejected (2026-09-15) with a reason (separate maintainers/release cadences, CI secrets, broken links)."},
+    {"id": "no-unagreed", "check": "The MkDocs docs migration, the AsyncClient/async API, Open Collective sponsorship, and signed release tags are NOT presented as decisions (at most listed as open/undecided)."},
+    {"id": "action-item", "check": "Captures Ana's action item to write the 'Upgrading to 4.0' guide with the deadline as an absolute date, Friday 2026-10-02."},
+    {"id": "completed-items", "check": "Does not list already-completed work as open action items: the ruff PR (merged by 2026-09-15) and cutting the 3.x branch (done 2026-09-18) are either omitted or marked done; Dmitri's closing of the rename issue may be listed as an action."},
+    {"id": "absolute-dates", "check": "Every recorded decision carries an absolute calendar date; no entry relies only on relative expressions such as 'this Friday', 'next week' or 'first Monday of November'."}
+  ]
+}

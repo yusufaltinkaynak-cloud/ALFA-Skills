@@ -5,6 +5,7 @@ license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.1.0"
+  evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 
 # ALFA Tester
@@ -48,3 +49,7 @@ mutants.
 - Tests must be deterministic: fix random seeds, freeze time, no network.
 - Keep tests independent; no order dependence or shared mutable state.
 - Do not modify the code under test unless asked; report bugs instead.
+
+## Bundled scripts
+
+Scripts live in this skill's own `scripts/` folder (next to this file). Run them with `python <this-skill-folder>/scripts/<name>.py ...` from the project directory; they need only the Python standard library.

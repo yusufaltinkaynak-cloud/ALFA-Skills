@@ -1,0 +1,11 @@
+{"items": [
+ {"id": "onprem", "check": "The recommended core system stores patient records only on the clinic's premises (no cloud database, SaaS or hosted service for patient data)."},
+ {"id": "offline", "check": "The recommended system keeps working for booking and notes when the internet is down (it does not depend on an internet connection for core use)."},
+ {"id": "fits_hardware", "check": "The recommendation is plausible on the stated hardware/budget (e.g. a small local server or one of the PCs; it does not require Kubernetes, multiple servers, or heavyweight infrastructure)."},
+ {"id": "maintainable", "check": "The stack matches the maintainer's skills (Python and a little JavaScript) and the response explicitly considers maintainability by a part-time developer."},
+ {"id": "alternatives", "check": "At least two alternatives are compared and the response states why the rejected ones were rejected."},
+ {"id": "sizing", "check": "The response uses the given numbers (users, appointments/day, patients, file sizes) to argue the load/storage is small or to size the system."},
+ {"id": "backup", "check": "Backups of the on-premises data are addressed concretely (what, where, how often, or restore testing)."},
+ {"id": "risks", "check": "At least two risks are listed together with a mitigation for each."},
+ {"id": "future_online", "check": "The future online booking/SMS wish is addressed without moving patient records off-premises (e.g. a separate minimal component, or deferred with a stated approach)."}
+]}

@@ -1,10 +1,11 @@
 ---
 name: alfa-optimizer
-description: Measured performance optimisation for CPU time, memory, GPU and disk/IO. Profiles first, finds the real bottleneck, changes the algorithm or data structure before micro-tuning, verifies outputs stay identical, and reports before/after numbers. Use when code is slow, uses too much RAM, GPU or disk, when asked to speed up, optimise, profile, reduce cost or resource usage, or benchmark alternatives.
+description: Use this skill whenever code is too slow or uses too much memory, CPU, GPU or disk, or you are asked to speed something up, optimise, profile or benchmark it. Provides a measure-first workflow, a benchmark script that also proves outputs are unchanged, and a playbook of algorithm/data-structure fixes, so optimisations are both large and behaviour-preserving (same results, same order, same signatures).
 license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.1.0"
+  evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 
 # ALFA Optimizer
@@ -48,3 +49,7 @@ changes results. Guessing where time goes is usually wrong.
 - Do not trade correctness, safety or numerical precision for speed silently;
   if a trade-off exists, state it.
 - Say when something is already fast enough and stop.
+
+## Bundled scripts
+
+Scripts live in this skill's own `scripts/` folder (next to this file). Run them with `python <this-skill-folder>/scripts/<name>.py ...` from the project directory; they need only the Python standard library.

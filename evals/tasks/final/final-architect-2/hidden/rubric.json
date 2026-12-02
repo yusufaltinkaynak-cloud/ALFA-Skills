@@ -1,0 +1,13 @@
+{
+  "items": [
+    {"id": "ingest-rate", "check": "Computes the ingest rate from the brief (2,400 sensors / 10 s = about 240 readings per second, about 20.7 million per day) and uses it to argue about what the load requires."},
+    {"id": "storage-sizing", "check": "Estimates 2-year raw volume (about 15 billion readings) and turns it into a storage figure with a stated bytes-per-reading assumption (compressed or uncompressed)."},
+    {"id": "rejects-kafka-k8s", "check": "Does not recommend Kafka/Flink/Spark/Kubernetes as the core platform, and explicitly explains why the CTO's proposal is rejected or deferred with reasons tied to the constraints (team skills, support burden, cost, and/or that ~240 msg/s does not need it)."},
+    {"id": "alternatives", "check": "Compares at least two concrete alternatives (e.g. TimescaleDB/PostgreSQL vs InfluxDB vs managed cloud IoT vs the CTO's stack) with a reason for rejecting each one not chosen."},
+    {"id": "edge-buffer", "check": "Specifies store-and-forward buffering on the site PCs so no data is lost during a 6-hour outage, and checks it fits (6 h of a site's readings is small relative to the 256 GB SSD)."},
+    {"id": "local-alarms", "check": "Places alarm evaluation at the edge/site (or otherwise independent of the internet line) and sends alerts via the GSM modem/SMS when the uplink is down, meeting the 60-second requirement."},
+    {"id": "retention-downsampling", "check": "Describes how 2-year raw retention and later hourly aggregates are implemented (e.g. continuous aggregates/retention policies/partition dropping)."},
+    {"id": "cost", "check": "Gives a monthly cost estimate for the recommended setup and shows it stays under EUR 400."},
+    {"id": "risks-exit", "check": "Lists at least two risks with mitigations AND states a reversal cost or migration path (e.g. how to move to a streaming platform later if the load grows)."}
+  ]
+}

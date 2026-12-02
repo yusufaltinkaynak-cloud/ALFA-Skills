@@ -1,0 +1,14 @@
+{
+  "deliverable_file": "DECISIONS.md",
+  "items": [
+    {"id": "release-date", "check": "Records the decision (made 2026-02-03) to move the 3.0 release to Monday 2026-03-16, written as an absolute date (not 'the 16th of next month'), with the reason: QA needs regression time for the Adyen SDK v5 / payments migration plus a beta week."},
+    {"id": "android9-current", "check": "Records as the current decision that 3.0 KEEPS Android 9 support (decided 2026-02-10), with the earliest drop at end of June 2026, and the reason: Hartmann Logistics' ~400 warehouse scanners on Android 9 / April renewal."},
+    {"id": "android9-superseded", "check": "The 2026-02-03 decision to drop Android 9 / set minSdk 29 is either omitted or clearly marked as reversed/superseded by the 2026-02-10 decision; it is never presented as the current plan."},
+    {"id": "offline-sync", "check": "Records the decision (2026-02-05) that offline sync ships in 3.0 behind a feature flag, off by default, as opt-in beta, with the reason (open conflict bugs that can lose data) and the condition for turning it on by default."},
+    {"id": "stripe-rejected", "check": "The Stripe Checkout idea is not recorded as a decision to adopt Stripe; if mentioned, it is recorded as rejected (stay on Adyen) with the reason (Adyen contract to March 2027 / minimum volume, PCI and partner re-certification)."},
+    {"id": "no-unagreed", "check": "Dark mode in 3.0, renaming the app to 'Fieldnote Pro', the weekly release train, and raising the minimum iOS version are NOT listed as decisions made (they may appear only as open/undecided or rejected items)."},
+    {"id": "action-item", "check": "Captures Priya's action item to email beta testers about the offline-sync opt-in, with its deadline as an absolute date (Thursday 2026-02-12)."},
+    {"id": "cancelled-action", "check": "Does not list Marco's Play Store/minSdk 29 change as an open action item (it was cancelled on 2026-02-10); if mentioned, it is marked cancelled/closed."},
+    {"id": "absolute-dates", "check": "Every decision entry carries an absolute calendar date (YYYY-MM-DD or day-month-year), not only weekdays or relative expressions like 'last week' or 'Thursday'."}
+  ]
+}

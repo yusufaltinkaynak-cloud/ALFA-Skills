@@ -18,9 +18,16 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-memory` | Decision log in the repo: decisions vs proposals vs reversals | `decisions.py` |
 | `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
 
-> **Evaluation status:** experiments are in progress. Results, including skills
-> that show no benefit (marked *experimental*, with reasons), will be published
-> in `results/` and `docs/EVALUATION.md`.
+> **Evaluation status (v0.1.0): all eight skills are experimental.** On 16
+> held-out tasks (two per skill), no skill showed an improvement that survives
+> correction for testing eight skills. The most promising is `alfa-architect`
+> (higher checklist scores on Claude Sonnet 5.5, Claude Haiku 5.5 and Codex;
+> p = 0.020 / 0.013 on Claude, not significant after correction), and its gain
+> comes mostly from two points the skill explicitly asks for: comparing
+> alternatives and stating an exit path. The other skills showed no measurable
+> benefit, mostly because the agent already scored at the ceiling without them.
+> Almost all skills cost extra tokens. Full numbers, raw data, a blind-judging
+> correction and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Install
 

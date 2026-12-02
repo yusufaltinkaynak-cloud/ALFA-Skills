@@ -1,0 +1,1 @@
+{"id": "dev-tester-1", "skill": "alfa-tester", "type": "tests", "prompt_file": "prompt.md", "grader": {"module": "money.py", "support_files": []}}

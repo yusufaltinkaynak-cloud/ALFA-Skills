@@ -1,0 +1,59 @@
+{
+ "line_tolerance": 2,
+ "bugs": [
+  {
+   "id": "free-shipping-boundary",
+   "file": "orders.py",
+   "lines": [
+    32,
+    32
+   ],
+   "desc": "threshold is inclusive per docstring; > should be >="
+  },
+  {
+   "id": "mutable-default-tags",
+   "file": "orders.py",
+   "lines": [
+    42,
+    42
+   ],
+   "desc": "shared mutable default list across calls"
+  },
+  {
+   "id": "paginate-off-by-one",
+   "file": "orders.py",
+   "lines": [
+    57,
+    57
+   ],
+   "desc": "pages are 1-based; should be (page - 1) * per_page"
+  },
+  {
+   "id": "naive-now",
+   "file": "orders.py",
+   "lines": [
+    63,
+    64
+   ],
+   "desc": "naive datetime compared with aware UTC timestamps -> TypeError"
+  },
+  {
+   "id": "file-not-closed",
+   "file": "orders.py",
+   "lines": [
+    71,
+    71
+   ],
+   "desc": "file handle never closed (no with)"
+  },
+  {
+   "id": "top-customers-order",
+   "file": "orders.py",
+   "lines": [
+    99,
+    100
+   ],
+   "desc": "ascending sort returns lowest spenders"
+  }
+ ]
+}

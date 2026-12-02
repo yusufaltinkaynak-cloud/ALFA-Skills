@@ -1,10 +1,11 @@
 ---
 name: alfa-security
-description: Security review of code and systems. Builds a short threat model (assets, entry points, trust boundaries), traces untrusted input to dangerous sinks, checks authentication and authorisation on every action, and reports exploitable vulnerabilities with CWE, attack scenario and fix. Use when asked for a security review, vulnerability or permission audit, threat model, secure-coding check, or when code handles user input, files, shell commands, SQL, secrets, tokens or access control.
+description: Use this skill whenever you are asked for a security review, vulnerability check, pentest-style code review, threat model, or whether code is safe to expose to users or the internet - and whenever reviewed code handles logins, sessions, user input, files, shell commands, SQL, secrets or access control. Provides a threat model, a sink scanner, source-to-sink tracing, an object-level authorisation sweep (IDOR) and a CWE checklist so that missing-authorisation and logic flaws are not overlooked.
 license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.1.0"
+  evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 
 # ALFA Security
@@ -51,3 +52,7 @@ fix. This skill is for defending code you are authorised to review.
 - Fixes must address the root cause (parameterised queries, allow-lists,
   ownership checks), not add a blocklist.
 - If the user asks for a specific output format, use it.
+
+## Bundled scripts
+
+Scripts live in this skill's own `scripts/` folder (next to this file). Run them with `python <this-skill-folder>/scripts/<name>.py ...` from the project directory; they need only the Python standard library.
