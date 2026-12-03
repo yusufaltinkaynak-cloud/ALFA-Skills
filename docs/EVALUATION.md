@@ -4,7 +4,61 @@ Method: [METHODOLOGY.md](METHODOLOGY.md). Raw and graded records for every run
 are in [`results/`](../results/). Skills were frozen at commit `3130581`;
 held-out tasks were committed at `a4cc36c`, before any final run.
 
-## Headline
+## Round 2: short prompts (2026-12-03, pre-registered)
+
+Round 1 (below) gave the agent detailed prompts that already stated scope, rigour
+and output format, which is the guidance a skill is meant to supply. Round 2 asks
+whether skills help when the user writes a short, plain request instead. The plan,
+hypotheses and analysis were committed before any run
+([PREREG_SHORT_PROMPTS.md](PREREG_SHORT_PROMPTS.md), commit `784d375`). Setup:
+16 short prompts (12–40 words; the two architecture tasks ~150 words of hard facts)
+on the same workspaces and hidden graders, Claude Code, 3 repetitions per task and
+arm, 192 runs. There were no infrastructure failures. Two Haiku runs timed out and
+are scored as they stand. The run records show `repo_commit` `784d375+dirty`: the
+only uncommitted files were the excluded smoke-test results (`results/smoke/`), and
+`skills_sha256` matches the skills at `784d375`. Summary table: [`results/short-summary.md`](../results/short-summary.md).
+
+| | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|
+| **H1/H2 pooled effect, 16 tasks** | **+0.037**, 95% CI [+0.022, +0.054], **p = 0.0035** | +0.018, [−0.013, +0.050], p = 0.36 |
+| … without the architect tasks *(exploratory, not pre-registered)* | +0.013, p = 0.23 | +0.023, p = 0.22 |
+| H3 short minus long effect | +0.015, [−0.004, +0.034] | +0.027, [−0.016, +0.069] |
+| H4 worst run per task (control → skill) | 0.836 → 0.900 | 0.777 → 0.801 |
+| H4 runs scoring < 0.5 | 0/48 → 0/48 | 2/48 → 0/48 |
+| Within-task SD (control → skill) *(exploratory)* | 0.032 → 0.010 | 0.050 → 0.049 |
+| Skill loaded in skill-arm runs | 48/48 | 24/48 |
+| Tokens per run (control → skill) | 157k → 217k (+38 %) | 172k → 252k (+46 %) |
+| Wall time per run (control → skill) | 48 s → 129 s | 93 s → 99 s |
+| USD per run as reported by the CLI (control → skill) | 0.130 → 0.182 | 0.007 → 0.012 |
+
+Per skill (Holm over 8 skills per model): **alfa-architect on Sonnet +0.20,
+95% CI [+0.15, +0.26], p = 0.005, Holm p = 0.040**. These are exact values: 2 tasks × 3 repetitions allow only 400 permutations, so the smallest possible p is 0.005. The Monte Carlo output in `results/short-summary.md` shows 0.004 / 0.034. This is the first per-skill result
+to survive correction. Without the skill, Sonnet missed the exit path in all 3
+runs of one architecture task. On the other, it missed the storage sizing and the
+comparison of alternatives in all 3 runs. With the skill only one item in one run
+was missed. Every other skill/model pair: |diff| ≤ 0.06 on Sonnet; on Haiku
+director +0.13 (p = 0.25), the rest ≤ 0.02. Scientist, tester and (nearly)
+optimizer were at the ceiling in both arms even with short prompts.
+
+**What this means.**
+* H1 holds: with short requests on Sonnet, the skills raise scores and make runs
+  more consistent (lower spread, better worst run). The effect is small on a 0–1
+  scale, and most of it comes from the architect skill. Without the two
+  architecture tasks the remaining pooled effect is +0.013 and not significant.
+* H2 does not hold: on Haiku there is no significant effect. A likely reason is
+  that Haiku loaded a skill in only half of the skill-arm runs (memory 0/6,
+  scientist 1/6, architect 2/6), so in many runs the skill was present but unused.
+* H3 is in the predicted direction on both models but not significant.
+* Cost is real: about +40 % tokens, and 2.7× wall time on Sonnet.
+* Caveats for the architect result: it rests on 2 tasks. These are the same briefs whose round-1 results suggested the hypothesis, and the checklist items it gains on (alternatives, sizing, exit path) are ones the skill explicitly asks for. A confirmation on new architecture briefs is still the next step.
+* Codex: the optional exploratory Codex arm was not run (free quota exhausted; paid credits need approval).
+* Known blinding gap: in 2 Haiku director runs (skill arm) the judge text still mentioned the `.claude` folder. This affects only Haiku director (+0.13, not significant); the leak pattern will be widened in a follow-up.
+
+**Status change (as pre-registered):** `alfa-architect` is marked *supported on
+Claude Sonnet 5.5 with short requests* (this supersedes the round-1 verdict table below). The other seven stay **experimental**. For
+Haiku, the trigger rate rather than the skill content is the first thing to fix.
+
+## Round 1 headline (v0.1.0, detailed prompts)
 
 On 16 held-out tasks (2 per skill, 3 repetitions per arm) with **Claude Sonnet
 5.5** and **Claude Haiku 5.5**, **no skill showed an improvement that survives

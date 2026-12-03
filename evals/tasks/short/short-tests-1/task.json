@@ -1,0 +1,13 @@
+{
+  "id": "short-tests-1",
+  "base": "final-tests-1",
+  "skill": "alfa-tester",
+  "type": "tests",
+  "prompt_file": "prompt.md",
+  "grader": {
+    "module": "shipping.py",
+    "support_files": [
+      "pytest.ini"
+    ]
+  }
+}

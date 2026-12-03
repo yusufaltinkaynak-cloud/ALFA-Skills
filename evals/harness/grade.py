@@ -12,6 +12,7 @@ Writes results/graded/<split>/<run>.jsonl
 from __future__ import annotations
 
 import argparse
+import concurrent.futures as cf
 import json
 import os
 import random
@@ -91,16 +92,43 @@ def run_pytest(cwd: Path, timeout=300) -> bool:
         return False
 
 
+SKILL_DIRS = (".claude", ".agents")
+
+
+def _agent_files(ws: Path):
+    """Files in the workspace outside the installed-skill directories and caches."""
+    for p in sorted(ws.rglob("*")):
+        rel = p.relative_to(ws)
+        if p.is_file() and not (set(rel.parts) & {*SKILL_DIRS, "__pycache__", ".pytest_cache"}):
+            yield p, rel
+
+
+def find_tests(ws: Path) -> list[Path]:
+    """Test files the agent wrote: tests/test_*.py, or (short prompts name no location) any
+    test_*.py / *_test.py elsewhere in the workspace."""
+    tests_dir = ws / "tests"
+    if tests_dir.exists() and list(tests_dir.glob("test_*.py")):
+        return [tests_dir]
+    return [p for p, rel in _agent_files(ws) if p.suffix == ".py" and (p.name.startswith("test_") or p.stem.endswith("_test"))]
+
+
 def grade_tests(task: dict, answer: str, ws: Path) -> dict:
     g = task["grader"]
-    tests_dir = ws / "tests"
-    if not tests_dir.exists() or not list(tests_dir.glob("test_*.py")):
+    found = find_tests(ws)
+    if not found:
         return {"score": 0.0, "valid": False, "kill_rate": 0.0, "note": "no tests written"}
     hidden = task["dir"] / "hidden"
     mutants = sorted(p for p in (hidden / "mutants").iterdir() if p.is_dir())
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        shutil.copytree(tests_dir, tmp / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        if found[0].is_dir():
+            shutil.copytree(found[0], tmp / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            (tmp / "tests").mkdir()
+            for f in found:
+                shutil.copy(f, tmp / "tests" / f.name)
+            if (ws / "conftest.py").exists():
+                shutil.copy(ws / "conftest.py", tmp / "tests" / "conftest.py")
         for extra in g.get("support_files", []):
             if (ws / extra).exists():
                 shutil.copy(ws / extra, tmp / extra)
@@ -199,37 +227,132 @@ For each checklist item answer 1 if the response clearly satisfies it, else 0.
 Reply with only a JSON object: {{"scores": {{"<item id>": 0 or 1, ...}}, "notes": "<one sentence>"}}"""
 
 
+def call_judge(prompt: str, model: str):
+    """One tool-less, settings-free model call; returns (parsed JSON or None, cost)."""
+    r = subprocess.run([claude_exe(), "-p", "--output-format", "json", "--model", model,
+                        "--setting-sources", "project", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
+                        "--no-session-persistence", "--tools", ""],
+                       input=prompt, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=600, cwd=tempfile.gettempdir())
+    res = json.loads(r.stdout)
+    parsed = last_json_block(res.get("result", "")) or json.loads(res.get("result", "").strip())
+    return parsed, res.get("total_cost_usd")
+
+
 def judge(task: dict, answer: str, model: str) -> dict:
     rubric = json.loads((task["dir"] / "hidden/rubric.json").read_text(encoding="utf-8"))
     items = "\n".join(f"- {it['id']}: {it['check']}" for it in rubric["items"])
     prompt = JUDGE_PROMPT.format(task=task["prompt"], items=items, rid=random.randint(1000, 9999),
                                  answer=blind(answer))
     for attempt in range(3):
-        r = subprocess.run([claude_exe(), "-p", "--output-format", "json", "--model", model,
-                            "--setting-sources", "project", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
-                            "--no-session-persistence", "--tools", ""],
-                           input=prompt, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=600, cwd=tempfile.gettempdir())
         try:
-            res = json.loads(r.stdout)
-            parsed = last_json_block(res.get("result", "")) or json.loads(res.get("result", "").strip())
+            parsed, cost = call_judge(prompt, model)
             scores = parsed["scores"]
             vals = [int(scores.get(it["id"], 0)) for it in rubric["items"]]
             return {"score": sum(vals) / len(vals), "items": scores, "judge_notes": parsed.get("notes", ""),
-                    "judge_cost_usd": res.get("total_cost_usd")}
+                    "judge_cost_usd": cost}
         except Exception:  # retry malformed judge output
             continue
     return {"score": None, "judge_error": True}
+
+
+def agent_output_text(task: dict, answer: str, ws: Path, limit: int = 60000) -> str:
+    """Final message plus every text file the agent created or changed (short prompts name no
+    output file, so the deliverable may be anywhere). Unchanged task files are left out."""
+    base_ws = task["dir"] / "workspace"
+    parts = []
+    for p, rel in _agent_files(ws):
+        orig = base_ws / rel
+        try:
+            data = p.read_bytes()
+            if orig.exists() and orig.read_bytes() == data:
+                continue
+            parts.append(f"[Contents of {rel.as_posix()}]\n" + data.decode("utf-8", "replace")[:limit // 2])
+        except OSError:
+            continue
+    files = "\n\n".join(parts)[:limit]
+    return (files + "\n\n[Final message]\n" + answer) if files else answer
 
 
 def grade_rubric(task: dict, answer: str, ws: Path, judge_model: str) -> dict:
     rubric = json.loads((task["dir"] / "hidden/rubric.json").read_text(encoding="utf-8"))
     deliverable = rubric.get("deliverable_file")
     text = answer
-    if deliverable and (ws / deliverable).exists():
+    if task.get("base"):
+        text = agent_output_text(task, answer, ws)
+    elif deliverable and (ws / deliverable).exists():
         text = f"[Contents of {deliverable}]\n" + (ws / deliverable).read_text(encoding="utf-8", errors="replace") + "\n\n[Final message]\n" + answer
     res = judge(task, text, judge_model)
     return {**res, "blinded": BLIND_VERSION} if res.get("score") is not None else res
+
+
+# ---------------- free-form answers (short prompts give no output format) ----------------
+
+FINDINGS_JUDGE = """You are grading one anonymous code-review response against a hidden list of known defects.
+
+## Known defects
+{bugs}
+
+## Response (id {rid})
+{answer}
+
+Instructions:
+1. List every distinct problem the response presents as a defect, bug, vulnerability or issue
+   that should be fixed (including ones it calls minor). Do NOT list items the response itself
+   labels as purely stylistic, optional, or a nice-to-have suggestion. Merge duplicates.
+2. For each known defect, answer 1 if the response identifies that same defect (same place and
+   same nature of the problem; naming only the function or a different problem there is 0), else 0.
+Reply with only a JSON object:
+{{"reported": ["<short label of each distinct defect claimed>"], "found": {{"<defect id>": 0 or 1, ...}}}}"""
+
+
+def grade_findings_free(task: dict, answer: str, ws: Path, model: str) -> dict:
+    gt = json.loads((task["dir"] / "hidden/ground_truth.json").read_text(encoding="utf-8"))
+    bugs = "\n".join(f"- {b['id']}: {b['file']} lines {b['lines'][0]}-{b['lines'][1]}: {b['desc']}" for b in gt["bugs"])
+    prompt = FINDINGS_JUDGE.format(bugs=bugs, rid=random.randint(1000, 9999), answer=blind(answer))
+    for attempt in range(3):
+        try:
+            parsed, cost = call_judge(prompt, model)
+            found = sorted(b["id"] for b in gt["bugs"] if int(parsed["found"].get(b["id"], 0)))
+            n = max(len(parsed["reported"]), len(found))
+            recall = len(found) / len(gt["bugs"])
+            precision = len(found) / n if n else 0.0
+            f1 = 2 * recall * precision / (recall + precision) if recall + precision else 0.0
+            return {"score": f1, "recall": recall, "precision": precision, "n_reported": n, "found": found,
+                    "reported": parsed["reported"], "judge_cost_usd": cost, "blinded": BLIND_VERSION}
+        except Exception:
+            continue
+    return {"score": None, "judge_error": True}
+
+
+VERDICT_EXTRACT = """Read one anonymous answer to the question below and record its conclusion. Do not judge
+whether it is right; only report what it concludes, using its own reasoning.
+
+## Question that was asked
+{task}
+
+## Answer (id {rid})
+{answer}
+
+Map the answer's overall conclusion about the claim to one of: "supported" (the claim holds),
+"not_supported" (the claim does not hold / is misleading / the effect is absent or much smaller or
+attributable to something else), "inconclusive" (the answer says the data cannot decide), or
+"none" (no conclusion given). Reply with only a JSON object:
+{{"verdict": "...", "key_factor": "<the main reason the answer gives, in its own words>", "effect": "<its effect estimate, if any>"}}"""
+
+
+def grade_verdict_free(task: dict, answer: str, ws: Path, model: str) -> dict:
+    prompt = VERDICT_EXTRACT.format(task=task["prompt"], rid=random.randint(1000, 9999), answer=blind(answer))
+    for attempt in range(3):
+        try:
+            parsed, cost = call_judge(prompt, model)
+            if not isinstance(parsed, dict) or "verdict" not in parsed:
+                continue
+            g = grade_verdict(task, "```json\n" + json.dumps(parsed) + "\n```", ws)
+            return {**g, "extracted": parsed, "judge_cost_usd": cost, "blinded": BLIND_VERSION}
+        except Exception:
+            continue
+    return {"score": None, "judge_error": True}
 
 
 def main() -> int:
@@ -237,6 +360,7 @@ def main() -> int:
     ap.add_argument("raw")
     ap.add_argument("--judge-model", default="claude-sonnet-5-5")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     random.seed(a.seed)
     raw = Path(a.raw)
@@ -246,6 +370,7 @@ def main() -> int:
     order = list(range(len(recs)))
     random.shuffle(order)  # grade in random order; graders get no arm/agent info
     graded = [None] * len(recs)
+    local, judged = [], []
     for i in order:
         r = recs[i]
         if r.get("harness_error") or r.get("dry_run"):
@@ -260,9 +385,19 @@ def main() -> int:
         if r["task"] not in tasks:
             tasks[r["task"]] = load_task(TASKS / split / r["task"])
         t = tasks[r["task"]]
+        free = bool(t.get("base"))  # short prompt: no output contract, a judge reads the free text
+        (judged if t["type"] == "rubric" or (free and t["type"] in ("findings", "verdict")) else local).append(i)
+
+    def grade_one(i):
+        r = recs[i]
+        t = tasks[r["task"]]
         ws, ans = Path(r["workspace"]).expanduser(), r.get("answer", "")
-        typ = t["type"]
-        if typ == "findings":
+        typ, free = t["type"], bool(t.get("base"))
+        if typ == "findings" and free:
+            g = grade_findings_free(t, ans, ws, a.judge_model)
+        elif typ == "verdict" and free:
+            g = grade_verdict_free(t, ans, ws, a.judge_model)
+        elif typ == "findings":
             g = grade_findings(t, ans, ws)
         elif typ == "tests":
             g = grade_tests(t, ans, ws)
@@ -275,7 +410,13 @@ def main() -> int:
         else:
             g = {"score": None, "error": f"unknown type {typ}"}
         graded[i] = {**{k: v for k, v in r.items() if k != "answer"}, "answer_chars": len(ans), "grade": g}
-        print(f"{r['task']:<22} {r['agent']:<6} score={g.get('score')}")
+        print(f"{r['task']:<22} {r['agent']:<6} score={g.get('score')}", flush=True)
+
+    # Local graders run one at a time (benchmarks must not compete for the CPU); judge calls in parallel.
+    for i in local:
+        grade_one(i)
+    with cf.ThreadPoolExecutor(a.workers) as ex:
+        list(ex.map(grade_one, judged))
     out = RESULTS / "graded" / split / raw.name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(json.dumps(g, ensure_ascii=False) for g in graded) + "\n", encoding="utf-8")

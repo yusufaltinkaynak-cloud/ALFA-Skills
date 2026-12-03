@@ -18,7 +18,15 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-memory` | Decision log in the repo: decisions vs proposals vs reversals | `decisions.py` |
 | `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
 
-> **Evaluation status (v0.1.0): all eight skills are experimental.** On 16
+> **Evaluation status (round 2, short requests):** when the user writes a short,
+> plain request instead of a detailed brief, the skills raised scores on Claude
+> Sonnet 5.5 (pooled +0.037, p = 0.0035, pre-registered) and made runs more
+> consistent. Most of the gain is `alfa-architect` (+0.20, significant after
+> correction), now marked *supported on Sonnet with short requests*. No
+> significant effect on Haiku, which loaded a skill in only half of the runs.
+> The other seven skills remain experimental. Skills cost about 40 % more tokens.
+>
+> **Round 1 (v0.1.0, detailed prompts): all eight skills experimental.** On 16
 > held-out tasks (two per skill), no skill showed an improvement that survives
 > correction for testing eight skills. The most promising is `alfa-architect`
 > (higher checklist scores on Claude Sonnet 5.5, Claude Haiku 5.5 and Codex;

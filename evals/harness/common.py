@@ -18,8 +18,10 @@ JSON_BLOCK = re.compile(r"```json\s*(.*?)```", re.S)
 
 def load_task(task_dir: Path) -> dict:
     t = json.loads((task_dir / "task.json").read_text(encoding="utf-8"))
-    t["dir"] = task_dir
     t["prompt"] = (task_dir / t.get("prompt_file", "prompt.md")).read_text(encoding="utf-8")
+    # A "short" task reuses the workspace and hidden grading material of a final task ("base")
+    # and only replaces the prompt.
+    t["dir"] = TASKS / "final" / t["base"] if t.get("base") else task_dir
     return t
 
 

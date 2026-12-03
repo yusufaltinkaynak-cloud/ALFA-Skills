@@ -1,0 +1,14 @@
+{
+  "id": "short-optimize-1",
+  "base": "final-optimize-1",
+  "skill": "alfa-optimizer",
+  "type": "optimize",
+  "prompt_file": "prompt.md",
+  "grader": {
+    "module": "access_report.py",
+    "function": "summarize",
+    "correctness_test": "test_correct.py",
+    "bench": "bench.py",
+    "speedup_cap": 100
+  }
+}

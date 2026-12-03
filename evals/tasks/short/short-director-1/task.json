@@ -1,0 +1,8 @@
+{
+  "id": "short-director-1",
+  "base": "final-director-1",
+  "skill": "alfa-director",
+  "type": "rubric",
+  "prompt_file": "prompt.md",
+  "grader": {}
+}

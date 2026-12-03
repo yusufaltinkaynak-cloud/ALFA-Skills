@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-04
+- Round 2 evaluation with short, plain requests (pre-registered in
+  docs/PREREG_SHORT_PROMPTS.md): 16 short tasks reusing the final workspaces and
+  graders, free-form grading via blinded judge, `evals/harness/analyze_short.py`.
+- Sonnet 5.5: pooled +0.037 (p = 0.0035), lower spread; `alfa-architect` +0.20
+  (Holm p = 0.040) is now marked supported on Sonnet with short requests. Haiku:
+  no significant effect (skill loaded in 24/48 runs). Other seven skills stay
+  experimental.
+
 ## 0.1.0 — 2026-12-02
 - Eight skills: architect, scientist, auditor, security, tester, optimizer, memory, director.
 - Installer for Claude Code and Codex (user or project level) with safe uninstall.

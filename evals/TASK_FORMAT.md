@@ -50,3 +50,10 @@ Binary, observable in the text ("names at least two alternatives and why each
 was rejected"), not taste ("good architecture"). 6-10 items. Include items that
 catch traps planted in the task (e.g. a hard constraint that rules out the
 popular choice, a decision later reversed in a transcript).
+
+## Short split (round 2)
+`evals/tasks/short/<id>/` holds only `task.json` and `prompt.md`. `task.json` has
+`"base": "<final task id>"`; workspace and hidden material come from that final task.
+The prompt is a short, plain request with no output contract, so the grader reads free
+text: `findings` and `verdict` answers go through a blinded judge, `rubric` judges see
+every file the agent created or changed. See `docs/PREREG_SHORT_PROMPTS.md`.

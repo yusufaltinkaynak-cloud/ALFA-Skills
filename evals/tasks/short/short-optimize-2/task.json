@@ -1,0 +1,14 @@
+{
+  "id": "short-optimize-2",
+  "base": "final-optimize-2",
+  "skill": "alfa-optimizer",
+  "type": "optimize",
+  "prompt_file": "prompt.md",
+  "grader": {
+    "module": "reconcile.py",
+    "function": "reconcile",
+    "correctness_test": "test_correct.py",
+    "bench": "bench.py",
+    "speedup_cap": 100
+  }
+}

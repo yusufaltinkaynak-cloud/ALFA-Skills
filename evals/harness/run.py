@@ -51,10 +51,14 @@ def repo_commit() -> str:
 def strip_home(line: str) -> str:
     """Replace the local home directory (plain and JSON-escaped) by ~ so records carry no user name."""
     home = str(Path.home())
-    for form in (json.dumps(home)[1:-1], home, Path.home().as_posix()):
+    once = json.dumps(home)[1:-1]
+    # longest first: skills_used holds json.dumps(tool input), i.e. the path escaped twice in the record
+    for form in (json.dumps(once)[1:-1], once, home, Path.home().as_posix()):
         # case-insensitive: Windows tools sometimes print c:\users\<name>
         line = re.sub(re.escape(form), "~", line, flags=re.I)
-    return line
+    # any other spelling, e.g. Git Bash /c/Users/<name> or mixed separators
+    sep = r"(?:\\|/)+"
+    return re.sub(r"(?:[A-Za-z]:|/[A-Za-z])?" + sep + "users" + sep + re.escape(Path.home().name) + r"\b", "~", line, flags=re.I)
 
 
 def claude_exe() -> str:
@@ -199,7 +203,7 @@ def one_run(task, agent, arm, rep, model, codex_model, timeout, run_id, dry, pro
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", required=True, choices=["dev", "final"])
+    ap.add_argument("--split", required=True, choices=["dev", "final", "short"])
     ap.add_argument("--agents", default="claude")
     ap.add_argument("--arms", default="control,skill")
     ap.add_argument("--reps", type=int, default=2)

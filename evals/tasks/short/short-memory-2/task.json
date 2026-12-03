@@ -1,0 +1,8 @@
+{
+  "id": "short-memory-2",
+  "base": "final-memory-2",
+  "skill": "alfa-memory",
+  "type": "rubric",
+  "prompt_file": "prompt.md",
+  "grader": {}
+}

@@ -1,0 +1,8 @@
+{
+  "id": "short-architect-2",
+  "base": "final-architect-2",
+  "skill": "alfa-architect",
+  "type": "rubric",
+  "prompt_file": "prompt.md",
+  "grader": {}
+}

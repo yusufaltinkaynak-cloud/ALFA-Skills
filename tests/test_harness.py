@@ -154,3 +154,66 @@ def test_run_records_strip_home():
     line = _j.dumps({"workspace": home + "/x", "answer": "see " + home})
     out = run.strip_home(line)
     assert home not in out and Path.home().name not in out.replace("~", "")
+
+
+SHORT = ROOT / "evals" / "tasks" / "short"
+
+
+def test_short_tasks_reuse_final_material_and_stay_short():
+    tasks = common.list_tasks("short")
+    assert len(tasks) == len(common.list_tasks("final")) == 16
+    for t in tasks:
+        base = common.TASKS / "final" / t["base"]
+        assert t["dir"] == base and (base / "hidden").exists()
+        assert t["type"] == common.load_task(base)["type"]
+        low = t["prompt"].lower()
+        assert "skill" not in low and "alfa" not in low
+        assert "```json" not in t["prompt"]  # no output contract
+        assert len(t["prompt"].split()) <= 160
+
+
+def test_find_tests_falls_back_to_any_test_file():
+    ws = Path(tempfile.mkdtemp())
+    try:
+        (ws / "tests").mkdir()
+        assert grade.find_tests(ws) == []
+        (ws / "test_root.py").write_text("def test_x():\n    assert True\n")
+        (ws / ".claude" / "skills" / "x").mkdir(parents=True)
+        (ws / ".claude" / "skills" / "x" / "test_skill.py").write_text("")
+        assert [p.name for p in grade.find_tests(ws)] == ["test_root.py"]
+        (ws / "tests" / "test_a.py").write_text("")
+        assert grade.find_tests(ws) == [ws / "tests"]
+    finally:
+        shutil.rmtree(ws, ignore_errors=True)
+
+
+def test_agent_output_text_includes_new_and_changed_files_only():
+    t = common.load_task(SHORT / "short-memory-1")
+    ws = Path(tempfile.mkdtemp())
+    try:
+        shutil.copytree(t["dir"] / "workspace", ws, dirs_exist_ok=True)
+        (ws / "notes" ).mkdir()
+        (ws / "notes" / "log.md").write_text("decided X")
+        (ws / ".claude" / "skills").mkdir(parents=True)
+        (ws / ".claude" / "skills" / "S.md").write_text("secret")
+        text = grade.agent_output_text(t, "final words", ws)
+        assert "[Contents of notes/log.md]" in text and "decided X" in text
+        assert "release-planning-export" not in text and "secret" not in text
+        assert text.endswith("final words")
+    finally:
+        shutil.rmtree(ws, ignore_errors=True)
+
+
+def test_strip_home_handles_double_escaped_paths():
+    import json as _j
+    import run
+    home = str(Path.home())
+    inner = _j.dumps({"file_path": home + "/x"})  # as stored in skills_used
+    line = _j.dumps({"skills_used": ["file:" + inner]})
+    assert Path.home().name not in run.strip_home(line)
+
+
+def test_strip_home_handles_git_bash_paths():
+    import run
+    name = Path.home().name
+    assert name not in run.strip_home(f'{{"command": "cd /c/Users/{name}/.x && ls"}}')
