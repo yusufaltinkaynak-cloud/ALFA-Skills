@@ -1,10 +1,12 @@
 # Changelog
 
 ## Unreleased — 2026-12-04
-- alfa-map round 2 set up, not yet run (pre-registered in docs/PREREG_MAP2.md): harder
-  5-session harness (evals/map/deep.py) where the facts sit behind run-time indirection and
-  are needed again in later sessions; H4 tests round 1's "fewer turns" finding. Records now
-  keep uncached input, cache reads and cache writes apart.
+- alfa-map round 2 (pre-registered in docs/PREREG_MAP2.md, results in
+  docs/EVALUATION_MAP2.md): 5-session harness (evals/map/deep.py) on larger projects, 150
+  sessions on Sonnet, 11 of 30 sequences lost to a usage limit. No token saving vs control
+  (×1.07, p = 0.25); map used ×1.21 the tokens of plain CLAUDE.md notes (Holm p = 0.009);
+  fewer turns not confirmed (×0.85, p = 0.18); equal quality. alfa-map stays experimental.
+  Records now keep uncached input, cache reads and cache writes apart.
 - alfa-map evaluation (pre-registered in docs/PREREG_MAP.md, results in
   docs/EVALUATION_MAP.md): multi-session harness in evals/map/, 144 sessions. Sonnet:
   no token saving in later sessions (×1.07, p = 0.31), no cost saving (exploratory),

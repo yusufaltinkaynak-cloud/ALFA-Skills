@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.2.0"
-  evaluation: "experimental; no token saving on Sonnet, fewer turns (exploratory); did not trigger on Haiku (see docs/EVALUATION_MAP.md)"
+  evaluation: "experimental; no token saving on Sonnet in two pre-registered rounds, more tokens than plain CLAUDE.md notes in round 2; did not trigger on Haiku (see docs/EVALUATION_MAP.md, docs/EVALUATION_MAP2.md)"
 ---
 
 # ALFA Map

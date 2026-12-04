@@ -49,7 +49,7 @@ Türkçe özet: [README.tr.md](README.tr.md).
 > Almost all skills cost extra tokens. Full numbers, raw data, a blind-judging
 > correction and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
 
-**alfa-map (experimental, measured once):** keeps short, verified notes about a codebase in
+**alfa-map (experimental, measured twice, no saving found):** keeps short, verified notes about a codebase in
 `.alfa/map.md` so later sessions do not re-explore it. Each note is anchored to files by
 content hash, so changed files flag the note as stale; the map is updated one note at a
 time, never rewritten. Prior work found that LLM-generated context files did not raise
@@ -58,10 +58,13 @@ so the map deliberately holds no overview. Result of the pre-registered evaluati
 ([docs/EVALUATION_MAP.md](docs/EVALUATION_MAP.md)): over 3-session sequences on Sonnet
 the map **did not reduce tokens or cost**. It used 7 % more tokens (not significant),
 and quality was equal. It did change behaviour: about 30 % fewer turns and far less
-searching before the first edit (exploratory). On Haiku the skill never triggered, yet the arm
+searching before the first edit (exploratory; the fewer turns were not confirmed in round 2). On Haiku the skill never triggered, yet the arm
 with it installed used about 25 % more tokens (small secondary run; cause unclear).
-A second, harder round (5 sessions, facts expensive to rediscover) is pre-registered in
-[docs/PREREG_MAP2.md](docs/PREREG_MAP2.md) and has not been run yet.
+A second, pre-registered round with 5-session sequences on larger projects
+([docs/EVALUATION_MAP2.md](docs/EVALUATION_MAP2.md)) again found **no token saving**
+(×1.07, not significant), and the map used about 21 % more tokens than a plain `CLAUDE.md`
+with the same note-taking guidance (Holm p = 0.009). Quality was equal. 11 of 30 sequences
+were lost to a usage limit, so the samples are small.
 
 Three additions in v0.2.0: **alfa-debugger** (root-cause fixes),
 **alfa-integrator** (component boundaries), and **alfa-migrator** (safe version
