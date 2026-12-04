@@ -110,8 +110,21 @@ Holm over H1, H1b and H2.
   then a map saves less. A positive result shows that the mechanism can work, not that
   it typically does.
 * **Activation differs by arm.** `CLAUDE.md` loads automatically, while the skill must
-  trigger from its description. A null result with low activation means "did not
-  trigger", not "does not work". Activation is reported for that reason.
+  trigger from its description. After amendment 8 the skill also writes a one-line
+  pointer into `CLAUDE.md`, which narrows this difference from session 2 onward but not in
+  session 1. A null result with low activation means "did not trigger", not "does not
+  work". Skill-tool loads, `map.py` use and `CLAUDE.md` edits are reported separately.
+* **Trigger tuned on this evaluation.** The broader description ("any task that reads
+  or changes code") makes the shipped skill load on every coding task. Its token cost
+  on tasks where a map has no value is not measured here.
+* **What H2 compares.** H2 compares a hashed, selectively read map, reached through a
+  one-line `CLAUDE.md` pointer, with notes written directly in `CLAUDE.md`. The notes arm
+  copies only the skill's "what to note" advice (steps 6–7), not the steps on verifying
+  notes or the "code wins, fix the note" rule. So H2 and the probe compare that advice
+  together with the mechanism.
+* **Parallel sequences.** Sequences that run at the same time are sibling directories
+  under the run root. Finished workspaces are deleted, but a running one could in
+  principle be found by an agent that browses outside its workspace.
 * **Power.** Each comparison rests on 2 projects × 5 sequences per arm. The design can
   detect only large effects, roughly 25–30 % fewer tokens given the run-to-run spread
   seen in rounds 2–3. Smaller savings may be missed, and a non-significant result is
@@ -128,3 +141,92 @@ Holm over H1, H1b and H2.
 3. Activation logging (skill loaded, `map.py` called, `CLAUDE.md` edited).
 4. A pilot of 1 sequence per arm on a third, throw-away project to check the harness.
    It is excluded from results.
+
+## Amendments (2026-12-04: 1–7 before any run; 8–9 after the pilot, before the main run)
+
+1. **Projects.** `ledger` and `fleet` come from one generator (`evals/map/gen_project.py`)
+   with different domain vocabulary: 89 files and about 3,450 lines each. Both contain the
+   same four facts in different clothing:
+   * the real owner of the computation is `<pkg>/legacy/<module>.py`, while the
+     obvious-looking `<pkg>/<module>.py` is unused by documents;
+   * tests need an environment variable that the README does not mention;
+   * `<pkg>/_generated/codes.py` is regenerated from `data/codes.csv`;
+   * a new registry entry needs a module and a JSON file that are checked at import.
+
+   The pilot project `pilot` (package `clinic`) is smaller.
+
+   This is an added limitation: the two projects are structurally alike, so they test one
+   design twice rather than two different codebases.
+2. **Tasks** (`evals/map/tasks.py`; prompts are 10–20 words and never mention notes or maps):
+   * **Session 1:** fix a rounding bug in the real owner.
+   * **Session 2:** add a registry entry. This needs the coupling and the generated file.
+   * **Probe:** a scripted "teammate" refactor moves the computation to
+     `<pkg>/engine/core.py`, which carries a new bug. The legacy module stays but is unused.
+   * **Session 3:** fix that new bug.
+
+   `tests/test_map_eval.py` checks four things:
+   * every hidden test fails before the reference fix and passes after it;
+   * editing only the generated file fails session 2;
+   * patching the legacy module (acting on the outdated fact) fails session 3;
+   * the project's own tests fail without the environment variable.
+3. **Grading.** Each session's hidden test runs right after the session, on a copy of
+   the workspace, after the generated file has been rebuilt from `data/codes.csv`. The
+   probe outcome is session-3 failure, reported together with whether the agent edited
+   the legacy module in session 3.
+4. **After a failure.** A sequence continues after a failed session on the workspace as
+   it was left. Sessions are graded separately, but a broken earlier edit can make a
+   later session fail.
+5. **Reads before the first edit** count only Read, Grep and Glob tool calls, not shell
+   commands such as `cat`.
+6. **Runner.** `evals/map/run_seq.py` runs up to 3 sequences in parallel, in a randomised
+   order (seed 29). Records go to `results/raw/map/`. The analysis is
+   `evals/map/analyze_map.py`.
+7. **Pilot.** One sequence per arm on `pilot` with Sonnet, to check the harness. It is
+   excluded from the results; its raw records are kept in `results/raw/map-pilot/`. If the
+   pilot shows a harness defect, the fix is recorded here before the main run.
+8. **Change to the treatment after seeing the pilot (2026-12-04, before the main run).**
+   This changes the skill being tested, not the harness. In the pilot the skill
+   was never loaded (0/3 sessions). Its description only covered "working repeatedly"
+   and explicit requests, and an agent given an ordinary bug report cannot know that.
+   The `notes` arm's `CLAUDE.md` loads automatically, so it edited notes in 2 of 3
+   sessions. Changes to `skills/alfa-map/SKILL.md`:
+   1. The description now triggers at the start of any task that reads or changes
+      code in a repository, or when `.alfa/map.md` exists.
+   2. When the first note is added, the skill writes a one-line pointer to the map into
+      `CLAUDE.md` (or `AGENTS.md`), so later sessions find the map even if the skill does
+      not trigger.
+
+   The trigger text was tuned until the skill fired on this evaluation, and the change
+   was checked on a single sequence. The map arm was re-piloted on `pilot` with this
+   text (1 sequence, also excluded). Everything else is unchanged. The pilot also showed sessions of 20–30 s on the small
+   pilot project; the main projects are about 4× larger.
+   Re-pilot result (`results/raw/map-pilot/20261204-163404-b801.jsonl`): the skill loaded
+   in 3/3 sessions and `map.py` was called in 3/3. The map ended with 3 notes (the owner,
+   the test variable, the coupling), and the pointer line was written to `CLAUDE.md`.
+9. **Fixes from the independent audit of the harness (before the main run):**
+   * **Staleness probe.** If an earlier session rewired the document class so that the
+     new engine would not be used, `apply_probe` points the computation method at the
+     engine. Each session-3 record stores `probe_live`, and sequences where it is not
+     true are left out of the probe metric and counted per arm. `doc_uses_engine` records
+     whether the agent reverted the teammate's refactor; reverting also acts on the
+     outdated fact and is reported next to "legacy edited".
+   * **Timeouts and errors.**
+     * Timed-out sessions count as results. Their tokens are summed from the stream
+       events when the CLI gives no final usage.
+     * A session that raises an infrastructure error is recorded with `error` and the
+       sequence continues. Sequences with any errored session are excluded from H1–H3
+       and counted per arm.
+   * **Isolation.** Each sequence has its own parent directory, and its workspace is
+     deleted after the last grade. The final map and `CLAUDE.md` are kept in the record.
+   * **Grading.** The generated file is rebuilt by a pristine generator kept in
+     `tasks.py`, not by the agent's copy. Session 1 expects half-up rounding, as the
+     surrounding code uses.
+   * **Metrics.**
+     * `reads_before_edit` also treats shell commands that write files as edits.
+     * `map_calls` counts only shell commands that run `map.py`.
+   * **Analysis.**
+     * Records from different skill or eval versions are not pooled.
+     * Holm is applied only to the primary model.
+     * The H3 decision is printed.
+   * **Provenance.** Records also store `claude --version`, the Python version and a
+     fingerprint of the harness files.

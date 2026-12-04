@@ -1,6 +1,6 @@
 ---
 name: alfa-map
-description: Keeps a small, verified map of a codebase in the repository (.alfa/map.md) so later sessions start from what was already learned instead of re-scanning the project. Each note is one non-obvious fact (where something really lives, the command that actually works, a trap, a coupling between files) anchored to the files it rests on with a content hash; notes whose files changed are flagged stale and checked before use. The map is updated one note at a time as work proceeds, never rewritten. Use when working repeatedly in the same repository, when asked to map, index or remember a codebase, to keep project knowledge between sessions, or to avoid re-exploring a project.
+description: Keeps a small, verified map of a codebase in the repository (.alfa/map.md) so later sessions start from what was already learned instead of re-scanning the project. Each note is one non-obvious fact (where something really lives, the command that actually works, a trap, a coupling between files) anchored to the files it rests on with a content hash; notes whose files changed are flagged stale and checked before use. The map is updated one note at a time as work proceeds, never rewritten. Use at the start of any task that reads or changes code in a repository (fixing a bug, adding a feature, refactoring, running tests), whenever a .alfa/map.md file exists, and when asked to map, index or remember a codebase or keep project knowledge between sessions.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -24,7 +24,11 @@ from the project root. The map lives in `.alfa/map.md` and is committed with the
 ## At the start of a task
 
 1. If `.alfa/map.md` does not exist, do not build one up front. Start the task
-   normally; the map grows from the work (step 6).
+   normally; the map grows from the work (step 6). When you add the first note,
+   also make sure the project's agent instruction file (`CLAUDE.md`, or `AGENTS.md`
+   if that is what the project uses; create `CLAUDE.md` if neither exists) contains
+   this one line, so later sessions find the map:
+   `Project map: .alfa/map.md (kept with the alfa-map skill). Check the notes for the files you work on before exploring.`
 2. Run `map.py show --for <files or folders you expect to touch>`, or
    `map.py show --grep <keyword>`. Do not read the whole map file.
 3. Notes marked `[STALE]` or `[MISSING]` rest on files that changed since the note

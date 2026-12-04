@@ -82,6 +82,8 @@ def claude_exe() -> str:
 # runs happen in throwaway directories. v1 of the dev run used a python-only list, which
 # blocked "cd skill && python script" in the skill arm and was changed after dev round 1.
 CLAUDE_TOOLS = "Read,Grep,Glob,Edit,Write,Skill,Bash"
+# shell commands that write files (heredocs, redirects, in-place edits, inline python)
+BASH_WRITE = re.compile(r"<<|(?<![0-9&])>{1,2}\s*[^&\s]|\bsed\s+-i|\btee\b|\bpython3?\s+-(?:\s|$)|write_text\(|\bmv\b|\bcp\b")
 SKILL_DIR = {"claude": ".claude/skills", "codex": ".agents/skills"}
 
 
@@ -128,8 +130,12 @@ def run_claude(prompt: str, ws: Path, model: str, timeout: int) -> dict:
            "--no-session-persistence", "--allowedTools", CLAUDE_TOOLS]
     t0 = time.time()
     out, err, timed_out = capture(cmd, prompt, ws, timeout)
-    rec = {"wall_s": round(time.time() - t0, 1), "timed_out": timed_out, "skills_used": [], "tool_calls": 0}
+    rec = {"wall_s": round(time.time() - t0, 1), "timed_out": timed_out, "skills_used": [], "tool_calls": 0,
+           "map_calls": 0}
     final = {}
+    reads = 0
+    ev_in = ev_out = 0  # usage summed from assistant events, used if no result event (timeout)
+    seen_msgs = set()  # stream-json repeats a message's usage once per content block
     for line in out.splitlines():
         try:
             ev = json.loads(line)
@@ -140,13 +146,29 @@ def run_claude(prompt: str, ws: Path, model: str, timeout: int) -> dict:
                 if c.get("type") == "tool_use":
                     rec["tool_calls"] += 1
                     inp = c.get("input", {})
+                    name = c.get("name")
+                    cmd = str(inp.get("command", "")) if name == "Bash" else ""
+                    if name in ("Edit", "Write", "MultiEdit", "NotebookEdit") or (cmd and BASH_WRITE.search(cmd)):
+                        rec.setdefault("reads_before_edit", reads)
+                    elif name in ("Read", "Grep", "Glob"):
+                        reads += 1
+                    if "map.py" in cmd:
+                        rec["map_calls"] += 1
                     if c.get("name") == "Skill":
                         rec["skills_used"].append(inp.get("skill") or inp.get("command") or str(inp))
                     elif "skills/alfa-" in json.dumps(inp) or "skills\\\\alfa-" in json.dumps(inp):
                         rec["skills_used"].append("file:" + clip(json.dumps(inp)))
+        if ev.get("type") == "assistant" and ev.get("message", {}).get("id") not in seen_msgs:
+            seen_msgs.add(ev.get("message", {}).get("id"))
+            mu = ev.get("message", {}).get("usage") or {}
+            ev_in += mu.get("input_tokens", 0) + mu.get("cache_read_input_tokens", 0) + mu.get("cache_creation_input_tokens", 0)
+            ev_out += mu.get("output_tokens", 0)
         if ev.get("type") == "result":
             final = ev
     u = final.get("usage", {})
+    if not final:
+        rec["usage_from_events"] = True
+        u = {"input_tokens": ev_in, "output_tokens": ev_out}
     rec.update({
         "answer": final.get("result", ""),
         "is_error": final.get("is_error", True) or timed_out,
