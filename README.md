@@ -21,7 +21,7 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-migrator` | Preserve data and behavior across version transitions | focused workflow |
 | `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
 
-> **Evaluation status (round 2, short requests):** when the user writes a short,
+> **Original eight skills — evaluation status (round 2, short requests):** when the user writes a short,
 > plain request instead of a detailed brief, the skills raised scores on Claude
 > Sonnet 5.5 (pooled +0.037, p = 0.0035, pre-registered) and made runs more
 > consistent. Most of the gain is `alfa-architect` (+0.20, significant after
@@ -43,6 +43,10 @@ Türkçe özet: [README.tr.md](README.tr.md).
 Three additions in v0.2.0: **alfa-debugger** (root-cause fixes),
 **alfa-integrator** (component boundaries), and **alfa-migrator** (safe version
 transitions). All three are experimental; see the [repair pilot](docs/EVALUATION_REPAIR.md).
+In 24 pilot runs Sonnet and Haiku each solved all six tasks with and without
+the target skill available. Sonnet loaded the skills and used 10.4% more tokens;
+Haiku did not load them. No added success benefit was demonstrated. Codex was
+not scored because its local file-tool preflight failed.
 
 ## Install
 

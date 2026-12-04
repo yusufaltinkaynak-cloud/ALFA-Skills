@@ -11,6 +11,8 @@ sys.path.insert(0, str(ROOT / "evals/harness"))
 from common import list_tasks
 from functional import grade_functional
 from run import prepare_workspace
+from run import capture
+from report_repair import report
 
 
 @pytest.mark.parametrize("task", list_tasks("repair"), ids=lambda t: t["id"])
@@ -43,3 +45,27 @@ def test_repair_scope_and_no_hidden_material():
                     assert found[0].parent.name == task["skill"]
                 assert "alfa" not in task["prompt"].lower()
                 assert "skill" not in task["prompt"].lower()
+
+
+def test_cli_timeout_returns_partial_output():
+    with tempfile.TemporaryDirectory() as tmp:
+        out, err, timed_out = capture(
+            [sys.executable, "-u", "-c", "import time; print('started', flush=True); time.sleep(10)"],
+            "", Path(tmp), 1,
+        )
+        assert timed_out and "started" in out and "timeout" in err
+
+
+def test_report_keeps_unavailable_separate_and_rejects_duplicates():
+    rows = [
+        dict(model="m", task="t", arm="control", rep=1,
+             grade=dict(score=1.0, all_passed=True, passed=7, total=7),
+             input_tokens=10, output_tokens=5, wall_s=2),
+        dict(model="m", task="t", arm="skill", rep=1,
+             grade=dict(score=None, excluded="infrastructure_error")),
+    ]
+    result = report(rows)
+    assert "| m | control | 1/1 | 1.000 | 15.0 | 2.0 | 0/1 | 0 |" in result
+    assert "| m | skill | 0/0 | n/a | n/a | n/a | 0/0 | 1 |" in result
+    with pytest.raises(ValueError, match="duplicate observation"):
+        report(rows + [rows[0]])

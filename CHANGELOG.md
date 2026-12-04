@@ -6,6 +6,10 @@
   reference solutions and a predeclared model/skill comparison pilot.
 - Scope repair experiments to the target skill; randomize run order, record task
   hashes and submissions, and terminate CLI child processes before grading timeouts.
+- Archive all 24 Sonnet/Haiku pilot runs: both arms solve 6/6 tasks for both
+  models. Sonnet loads 6/6 skills (+10.4% mean tokens); Haiku loads 0/6. No
+  added success benefit demonstrated; all three remain experimental. Codex
+  preflight could not use its shell, so it was not scored.
 
 ## Unreleased — 2026-12-04
 - Round 2 evaluation with short, plain requests (pre-registered in
