@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased — 2026-12-04
+- alfa-map evaluation (pre-registered in docs/PREREG_MAP.md, results in
+  docs/EVALUATION_MAP.md): multi-session harness in evals/map/, 144 sessions. Sonnet:
+  no token saving in later sessions (×1.07, p = 0.31), no cost saving (exploratory),
+  equal quality, 29 % fewer turns (exploratory). Haiku: skill never triggered, yet the
+  arm used +25 % tokens (secondary, cause unclear).
+  alfa-map stays experimental. After the pilot, the alfa-map description was broadened
+  and a CLAUDE.md pointer was added.
 - Add `alfa-map` (experimental, not yet measured): a verified project map in
   `.alfa/map.md`, notes anchored to files by content hash, stale-note detection,
   note-by-note updates (`map.py`), optional Claude Code PostToolUse hook. Evaluation

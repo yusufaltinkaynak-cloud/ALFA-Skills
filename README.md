@@ -49,12 +49,17 @@ Türkçe özet: [README.tr.md](README.tr.md).
 > Almost all skills cost extra tokens. Full numbers, raw data, a blind-judging
 > correction and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
 
-**alfa-map (new, not yet measured):** keeps short, verified notes about a codebase in
+**alfa-map (experimental, measured once):** keeps short, verified notes about a codebase in
 `.alfa/map.md` so later sessions do not re-explore it. Each note is anchored to files by
 content hash, so changed files flag the note as stale; the map is updated one note at a
 time, never rewritten. Prior work found that LLM-generated context files did not raise
 agents' success and raised cost by over 20 % ([Gloaguen et al., 2026](https://arxiv.org/abs/2602.11988)),
-so the map deliberately holds no overview. Evaluation plan: [docs/PREREG_MAP.md](docs/PREREG_MAP.md).
+so the map deliberately holds no overview. Result of the pre-registered evaluation
+([docs/EVALUATION_MAP.md](docs/EVALUATION_MAP.md)): over 3-session sequences on Sonnet
+the map **did not reduce tokens or cost**. It used 7 % more tokens (not significant),
+and quality was equal. It did change behaviour: about 30 % fewer turns and far less
+searching before the first edit (exploratory). On Haiku the skill never triggered, yet the arm
+with it installed used about 25 % more tokens (small secondary run; cause unclear).
 
 Three additions in v0.2.0: **alfa-debugger** (root-cause fixes),
 **alfa-integrator** (component boundaries), and **alfa-migrator** (safe version
