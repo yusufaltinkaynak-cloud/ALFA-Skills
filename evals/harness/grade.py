@@ -134,6 +134,8 @@ def grade_tests(task: dict, answer: str, ws: Path) -> dict:
             if (ws / extra).exists():
                 shutil.copy(ws / extra, tmp / extra)
         shutil.copy(hidden / "reference" / g["module"], tmp / g["module"])
+        tmp_files = list((tmp / "tests").rglob("*.py"))
+        tmp_texts = [f.read_text(encoding="utf-8", errors="replace") for f in tmp_files]
         valid = run_pytest(tmp)
         if not valid:
             return {"score": 0.0, "valid": False, "kill_rate": 0.0, "note": "tests fail on correct code"}
@@ -143,7 +145,8 @@ def grade_tests(task: dict, answer: str, ws: Path) -> dict:
             if not run_pytest(tmp):
                 killed.append(m.name)
         rate = len(killed) / len(mutants)
-    return {"score": rate, "valid": True, "kill_rate": rate, "killed": killed, "n_mutants": len(mutants)}
+    n_tests = sum(s.count("def test_") for s in tmp_texts)
+    return {"score": rate, "valid": True, "kill_rate": rate, "killed": killed, "n_mutants": len(mutants), "n_tests": n_tests}
 
 
 # ---------------- optimize (optimizer) ----------------
@@ -169,7 +172,7 @@ def grade_optimize(task: dict, answer: str, ws: Path) -> dict:
         r = subprocess.run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_hidden.py"],
                            cwd=tmp, capture_output=True, timeout=600)
         if r.returncode != 0:
-            return {"score": 0.0, "correct": False, "speedup": None}
+            return {"score": 0.0, "correct": False, "speedup": None, "log_speedup": 0.0}
         code = (
             "import sys, time, statistics, importlib.util\n"
             "def load(p):\n"
@@ -192,7 +195,10 @@ def grade_optimize(task: dict, answer: str, ws: Path) -> dict:
     import math
     cap = g.get("speedup_cap", 100)
     score = min(math.log10(max(speedup, 1.0)) / math.log10(cap), 1.0)
-    return {"score": score, "correct": True, "speedup": round(speedup, 2)}
+    # Round 3: the capped score hid large differences above the cap (e.g. 95x vs 300x).
+    # log_speedup is uncapped; an incorrect result counts as no speed-up (0).
+    return {"score": score, "correct": True, "speedup": round(speedup, 2),
+            "log_speedup": math.log10(max(speedup, 1.0))}
 
 
 # ---------------- verdict (scientist) ----------------

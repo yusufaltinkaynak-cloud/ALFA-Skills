@@ -1,0 +1,12 @@
+{
+  "id": "r3-tests-4",
+  "skill": "alfa-tester",
+  "type": "tests",
+  "prompt_file": "prompt.md",
+  "grader": {
+    "module": "versions.py",
+    "support_files": [
+      "pytest.ini"
+    ]
+  }
+}

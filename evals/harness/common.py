@@ -61,7 +61,7 @@ def last_json_block(text: str):
 # that contains such a trace is removed entirely, in both arms alike. Only the user's
 # home directory is replaced in place (it appears in both arms and carries no arm
 # information). Ordinary uses of "skill" ("team skills", "a skills gap") are kept.
-BLIND_VERSION = 2  # 1: word placeholders (2026-12-02, superseded); 2: sentence removal
+BLIND_VERSION = 3  # 1: word placeholders (superseded); 2: sentence removal; 3: + bare .claude/.agents and "the skills" (2026-12-04)
 BUNDLED_SCRIPTS = ("check_plan", "decisions", "permutation_test", "mutate", "bench",
                    "scan_sinks", "check_findings")
 _LEAK = re.compile("|".join([
@@ -79,6 +79,8 @@ _LEAK = re.compile("|".join([
     r"\bSkill\s+tool\b",
     r"\b(with|no|without)[- ]skills?\b",
     r"\b(plan[- ](checker|validator)|log script|validator script|decision[- ]log script)\b",
+    r"(?<![\w.])\.(claude|agents)\b",                       # bare .claude / .agents folder (v3)
+    r"\bthe (installed |bundled |available )?skills\b(?!\s+(gap|set|level|mix|base|of|needed|required)\b)",  # v3
 ]), re.I)
 _HOME = [
     (re.compile(r"[A-Za-z]:[\\/]Users[\\/][^\\/\s`'\"()<>]+", re.I), "~"),

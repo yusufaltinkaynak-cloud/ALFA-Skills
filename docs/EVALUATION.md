@@ -4,6 +4,81 @@ Method: [METHODOLOGY.md](METHODOLOGY.md). Raw and graded records for every run
 are in [`results/`](../results/). Skills were frozen at commit `3130581`;
 held-out tasks were committed at `a4cc36c`, before any final run.
 
+## Round 3: deliverable quality without score caps (2026-12-04, pre-registered)
+
+Round 2 scores sat at the ceiling, and the optimizer score was capped at a 100×
+speed-up. Round 3 measures how good the delivered code is, with no cap, and puts
+cost next to it. Plan and hypotheses were committed before any run
+([PREREG_ROUND3.md](PREREG_ROUND3.md), commits `165a506` and `b436b15`). Setup:
+6 short-prompt tasks, 4 optimize and 2 tests. `r3-optimize-1` and `-2` replicate the
+round-2 observation on the same workspaces. `r3-optimize-3`, `-4`, `r3-tests-3` and
+`-4` are new, each tests task with 12 subtle mutants. Claude Code ran with a
+1800 s limit in both arms: Sonnet 5.5 with 5 repetitions (60 runs) and Haiku 5.5
+with 3 (36 runs). There were no infrastructure errors and no timeouts. `skills_sha256` is identical in all 96
+runs. v0.2.0, merged later the same day, changed only the `version` field of these
+skills, so the measured skill text is the current one. The Haiku records show `b436b15+dirty`: the only uncommitted file was the
+Sonnet raw-result file written just before. All grading is programmatic, so no judge was used.
+Summary table: [`results/r3-summary.md`](../results/r3-summary.md).
+
+| | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|
+| **H1 optimizer, log10 speed-up, 4 tasks** | **+0.226**, 95% CI [+0.163, +0.286], **p = 0.0005**, Holm p = 0.001 (≈ 1.7× faster code) | −0.008, [−0.057, +0.034], p = 0.77 |
+| … new tasks only (optimize-3, -4) | +0.059, [−0.004, +0.129], p = 0.12 | +0.017, [−0.044, +0.077], p = 0.72 |
+| H2 tester, mutant kill rate, 2 new tasks | +0.000 (1.00 in all 20 runs), Holm p = 1.0 | −0.194, [−0.500, −0.042], p = 0.10 |
+| Test functions written, valid suites (control → skill) | 19.8 → 26.4, p = 0.001 | 40.3 (n = 6) → 49.6 (n = 5) |
+| Skill loaded in skill-arm runs (optimize / tests) | 20/20 / 10/10 | 6/12 / 0/6 |
+| Optimize: tokens / wall time per run (control → skill) | 202k → 242k / 197 s → 497 s | 220k → 293k / 262 s → 409 s |
+| Tests: tokens / wall time per run (control → skill) | 173k → 191k / 38 s → 149 s | 352k → 518k / 59 s → 95 s |
+| USD per run as reported by the CLI, optimize (control → skill) | 0.110 → 0.158 | 0.008 → 0.011 |
+
+Speed-up of the delivered code per run on Sonnet (× faster than the original):
+
+| Task | Control | Skill |
+|---|---|---|
+| r3-optimize-1 (replication) | 94, 86, 94, 90, 93 | 280, 277, 281, 283, 343 |
+| r3-optimize-2 (replication) | 171, 155, 170, 168, 166 | 176, 437, 149, 535, 512 |
+| r3-optimize-3 (new) | 14 616, 15 068, 15 015, 13 780, 14 715 | 18 040, 20 710, 14 987, 15 164, 14 716 |
+| r3-optimize-4 (new) | 166, 176, 103, 173, 238 | 163, 206, 164, 179, 263 |
+
+Every delivered optimisation passed the hidden correctness test in both arms on
+both models.
+
+**What this means.**
+* H1 holds on Sonnet: with the optimizer skill the delivered code was faster,
+  about 1.7× on the geometric mean over the 4 tasks. The effect comes almost
+  entirely from the two replication tasks, where it is large and consistent
+  (optimize-1: about 3× faster in 5 of 5 runs). In the one run read closely (exploratory), the control
+  run rewrote the function without timing it. The skill run measured first, found a
+  second hot spot (timestamp parsing) and checked identical output on edge cases.
+* On the two new tasks the effect is in the same direction but small and not
+  significant (+0.059, about 1.15×). From reading the code (exploratory), both arms
+  already found the main algorithmic fix there.
+* H2 does not hold: even with 12 subtle mutants, Sonnet killed all mutants in all
+  20 runs in both arms. The skill made Sonnet write more tests (about +33 %), which
+  did not change the kill rate on these tasks.
+* Haiku: no optimizer effect. The tester difference (−0.194, not significant) comes
+  from three skill-arm runs on `r3-tests-4`, and neither cause is weak testing:
+  * **Task-design flaw.** The reference `versions.py` accepts non-ASCII digits
+    (`\d` in its pattern) although its docstring says ASCII integers. Every
+    `r3-tests-4` run in both arms and on both models pointed this out. One Haiku
+    run kept a failing test for it, so its suite fails on the reference and scores 0
+    as pre-registered. Two other runs marked the test as an expected failure.
+  * **Unspecified behaviour.** Those two runs each missed mutant m10, which changes
+    which of two equal versions `latest()` returns. The docstring does not say, and
+    one run said it left this untested on purpose.
+* The Haiku tester skill was never invoked (0/6 tester runs). Its description is
+  still in the agent's context in the skill arm, so an influence cannot be ruled out.
+  `skills_used` records only the Skill tool and reads of `skills/alfa-*` files.
+* Cost on Sonnet: more tokens (+20 % on optimize, +10 % on tests) and much more wall
+  time (2.5× on optimize, 4× on tests). On Haiku: +33 % / +47 % tokens, 1.6× wall time. Quality per 100k tokens was not better with
+  the skill on most tasks (see the summary table).
+
+**Status (as pre-registered):** H1 holds pooled over the 4 tasks, but the
+pre-specified new-tasks-only comparison is not significant (+0.059, p = 0.12). Under
+the rule, the optimizer result is therefore reported as *task-specific*, and `alfa-optimizer`
+stays **experimental**. `alfa-tester` stays **experimental**. No status changes in
+this round.
+
 ## Round 2: short prompts (2026-12-03, pre-registered)
 
 Round 1 (below) gave the agent detailed prompts that already stated scope, rigour

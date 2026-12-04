@@ -29,6 +29,14 @@ Türkçe özet: [README.tr.md](README.tr.md).
 > significant effect on Haiku, which loaded a skill in only half of the runs.
 > The other seven skills remain experimental. Skills cost about 40 % more tokens.
 >
+> **Round 3 (deliverable quality, no score cap):** on Sonnet, `alfa-optimizer`
+> delivered faster code (about 1.7× on the geometric mean over 4 tasks,
+> p = 0.0005, pre-registered), but almost all of it came from the two tasks that
+> raised the question; on two new tasks the gain was small and not significant, so
+> the optimizer stays experimental. `alfa-tester` made Sonnet write about a third
+> more tests but did not catch more bugs (all mutants caught in both arms). Wall time
+> rose 2.5–4× on Sonnet.
+>
 > **Round 1 (v0.1.0, detailed prompts): all eight skills experimental.** On 16
 > held-out tasks (two per skill), no skill showed an improvement that survives
 > correction for testing eight skills. The most promising is `alfa-architect`

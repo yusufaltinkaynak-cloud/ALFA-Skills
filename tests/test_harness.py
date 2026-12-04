@@ -217,3 +217,31 @@ def test_strip_home_handles_git_bash_paths():
     import run
     name = Path.home().name
     assert name not in run.strip_home(f'{{"command": "cd /c/Users/{name}/.x && ls"}}')
+
+
+def test_blind_v3_drops_bare_skill_folder_mentions():
+    for text in ["The workspace has an empty `.claude` folder.",
+                 "It only contains PROJECT.md and the skills.",
+                 "I looked at the .agents directory first."]:
+        assert common.blind(text).strip() == "", text
+    assert common.blind("We lack the skills needed for Kafka.") == "We lack the skills needed for Kafka."
+
+
+def test_r3_tasks_load_and_reference_is_clean():
+    tasks = common.list_tasks("r3")
+    assert {t["type"] for t in tasks} == {"optimize", "tests"} and len(tasks) == 6
+    for t in tasks:
+        low = t["prompt"].lower()
+        assert "skill" not in low and "alfa" not in low
+        assert (t["dir"] / "hidden").exists()
+
+
+def test_clip_strips_home_before_truncating():
+    import json
+    from pathlib import Path
+    import run
+    home = Path.home().as_posix()
+    blob = json.dumps({"pattern": "x" * 100 + " " + home + "/.claude/skills/alfa-optimizer"})
+    out = run.clip(blob)
+    assert len(out) <= 120
+    assert Path.home().name[:3].lower() not in out.lower().replace("users", "")

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-12-04
+- Round 3 evaluation of deliverable quality (pre-registered in docs/PREREG_ROUND3.md):
+  uncapped `log_speedup` and `n_tests` in the grader, two new optimize and two new
+  tests tasks with 12 subtle mutants each, `evals/harness/analyze_r3.py`, blinding v3.
+- Sonnet 5.5: optimizer +0.226 log10 speed-up (p = 0.0005), but only +0.059 (p = 0.12)
+  on the new tasks, so it stays experimental (task-specific). Tester: kill rate 1.0 in
+  both arms, more tests written. Haiku: no effect; skill loaded in 6/12 optimize and 0/6 tests runs. Task-design flaw
+  found: the `r3-tests-4` reference accepts non-ASCII digits (disclosed in EVALUATION.md).
+- Harness: home path is stripped before `skills_used` entries are truncated.
+
 ## 0.2.0 — 2026-12-04
 - Add experimental debugger, integrator and migrator skills; collection now has eleven skills.
 - Add six working-code evaluation tasks, deterministic hidden checks, executable
@@ -10,8 +20,6 @@
   models. Sonnet loads 6/6 skills (+10.4% mean tokens); Haiku loads 0/6. No
   added success benefit demonstrated; all three remain experimental. Codex
   preflight could not use its shell, so it was not scored.
-
-## Unreleased — 2026-12-04
 - Round 2 evaluation with short, plain requests (pre-registered in
   docs/PREREG_SHORT_PROMPTS.md): 16 short tasks reusing the final workspaces and
   graders, free-form grading via blinded judge, `evals/harness/analyze_short.py`.

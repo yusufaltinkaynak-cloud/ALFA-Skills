@@ -1,0 +1,13 @@
+{
+  "id": "r3-optimize-3",
+  "skill": "alfa-optimizer",
+  "type": "optimize",
+  "prompt_file": "prompt.md",
+  "grader": {
+    "module": "dedupe.py",
+    "function": "find_duplicates",
+    "correctness_test": "test_correct.py",
+    "bench": "bench.py",
+    "speedup_cap": 100
+  }
+}

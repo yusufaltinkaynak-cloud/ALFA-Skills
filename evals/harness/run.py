@@ -50,6 +50,11 @@ def repo_commit() -> str:
         return "unknown"
 
 
+def clip(text: str, limit: int = 120) -> str:
+    """Strip the home path first, then shorten: cutting first can leave a partial user name."""
+    return strip_home(text)[:limit]
+
+
 def strip_home(line: str) -> str:
     """Replace the local home directory (plain and JSON-escaped) by ~ so records carry no user name."""
     home = str(Path.home())
@@ -138,7 +143,7 @@ def run_claude(prompt: str, ws: Path, model: str, timeout: int) -> dict:
                     if c.get("name") == "Skill":
                         rec["skills_used"].append(inp.get("skill") or inp.get("command") or str(inp))
                     elif "skills/alfa-" in json.dumps(inp) or "skills\\\\alfa-" in json.dumps(inp):
-                        rec["skills_used"].append("file:" + json.dumps(inp)[:120])
+                        rec["skills_used"].append("file:" + clip(json.dumps(inp)))
         if ev.get("type") == "result":
             final = ev
     u = final.get("usage", {})
@@ -186,7 +191,7 @@ def run_codex(prompt: str, ws: Path, model: str | None, timeout: int) -> dict:
                 rec["tool_calls"] += 1
                 blob = json.dumps(item)
                 if "skills/alfa-" in blob or "skills\\\\alfa-" in blob:
-                    rec["skills_used"].append(blob[:120])
+                    rec["skills_used"].append(clip(blob))
         elif typ == "turn.completed":
             u = ev.get("usage", {})
             inp_tok += u.get("input_tokens", 0)
@@ -225,7 +230,7 @@ def one_run(task, agent, arm, rep, model, codex_model, timeout, run_id, dry, pro
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", required=True, choices=["dev", "final", "short", "repair"])
+    ap.add_argument("--split", required=True, choices=["dev", "final", "short", "r3", "repair"])
     ap.add_argument("--agents", default="claude")
     ap.add_argument("--arms", default="control,skill")
     ap.add_argument("--reps", type=int, default=2)

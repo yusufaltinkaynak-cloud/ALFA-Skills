@@ -1,0 +1,13 @@
+{
+  "id": "r3-optimize-4",
+  "skill": "alfa-optimizer",
+  "type": "optimize",
+  "prompt_file": "prompt.md",
+  "grader": {
+    "module": "sessions.py",
+    "function": "session_report",
+    "correctness_test": "test_correct.py",
+    "bench": "bench.py",
+    "speedup_cap": 100
+  }
+}
