@@ -1,6 +1,6 @@
 # ALFA-Skills (Türkçe özet)
 
-Yapay zekâ ajanları için on bir mühendislik ve araştırma skill'i. Her biri,
+Yapay zekâ ajanları için on iki mühendislik ve araştırma skill'i. Her biri,
 aynı görevin skill'li ve skill'siz yapıldığı kontrollü deneylerle ölçülür.
 
 Skill'ler açık [Agent Skills](https://agentskills.io) standardındadır; aynı
@@ -41,6 +41,8 @@ Lisans: MIT.
 - `alfa-debugger`: hatayı yeniden üretme, kök neden ve düzeltme doğrulaması.
 - `alfa-integrator`: bileşenler arası veri ve davranış uyumu.
 - `alfa-migrator`: veri ve davranışı koruyan sürüm geçişleri.
+
+**`alfa-map` (yeni, henüz ölçülmedi):** Projeyle ilgili kısa ve doğrulanmış notları depoda (`.alfa/map.md`) tutar; sonraki oturumlar projeyi baştan taramaz. Her not dayandığı dosyalara içerik özetiyle (hash) bağlıdır; dosya değişince not "bayat" olarak işaretlenir. Harita her seferinde not not güncellenir, baştan yazılmaz. Önceki bir çalışmada LLM'in ürettiği bağlam dosyaları ajanların başarısını artırmadı, maliyeti ise %20'den fazla yükseltti ([Gloaguen ve ark., 2026](https://arxiv.org/abs/2602.11988)); bu yüzden harita özet içermez. Ölçüm planı: [docs/PREREG_MAP.md](docs/PREREG_MAP.md).
 
 Üçü de deneysel. Yeni altı görevle yapılan ölçüm: [onarım pilotu](docs/EVALUATION_REPAIR.md).
 24 denemede Sonnet ve Haiku hem skill yokken hem ilgili skill mevcutken altı

@@ -1,6 +1,6 @@
 # ALFA-Skills
 
-Eleven engineering and research skills for AI agents, with controlled
+Twelve engineering and research skills for AI agents, with controlled
 with-skill vs without-skill evaluations and explicit experimental status.
 
 Skills follow the open [Agent Skills](https://agentskills.io) standard, so the
@@ -19,6 +19,7 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-debugger` | Reproduce failures, isolate causes, verify repairs | focused workflow |
 | `alfa-integrator` | Connect components with explicit boundary contracts | focused workflow |
 | `alfa-migrator` | Preserve data and behavior across version transitions | focused workflow |
+| `alfa-map` | Verified project map in the repo, updated note by note; stale notes flagged by content hash | `map.py`, optional hook |
 | `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
 
 > **Original eight skills — evaluation status (round 2, short requests):** when the user writes a short,
@@ -47,6 +48,13 @@ Türkçe özet: [README.tr.md](README.tr.md).
 > benefit, mostly because the agent already scored at the ceiling without them.
 > Almost all skills cost extra tokens. Full numbers, raw data, a blind-judging
 > correction and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
+
+**alfa-map (new, not yet measured):** keeps short, verified notes about a codebase in
+`.alfa/map.md` so later sessions do not re-explore it. Each note is anchored to files by
+content hash, so changed files flag the note as stale; the map is updated one note at a
+time, never rewritten. Prior work found that LLM-generated context files did not raise
+agents' success and raised cost by over 20 % ([Gloaguen et al., 2026](https://arxiv.org/abs/2602.11988)),
+so the map deliberately holds no overview. Evaluation plan: [docs/PREREG_MAP.md](docs/PREREG_MAP.md).
 
 Three additions in v0.2.0: **alfa-debugger** (root-cause fixes),
 **alfa-integrator** (component boundaries), and **alfa-migrator** (safe version

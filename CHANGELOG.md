@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased — 2026-12-04
+- Add `alfa-map` (experimental, not yet measured): a verified project map in
+  `.alfa/map.md`, notes anchored to files by content hash, stale-note detection,
+  note-by-note updates (`map.py`), optional Claude Code PostToolUse hook. Evaluation
+  plan in docs/PREREG_MAP.md.
 - Round 3 evaluation of deliverable quality (pre-registered in docs/PREREG_ROUND3.md):
   uncapped `log_speedup` and `n_tests` in the grader, two new optimize and two new
   tests tasks with 12 subtle mutants each, `evals/harness/analyze_r3.py`, blinding v3.
