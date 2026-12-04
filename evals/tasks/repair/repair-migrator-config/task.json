@@ -1,0 +1,12 @@
+{
+  "id": "repair-migrator-config",
+  "skill": "alfa-migrator",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "solution.py"
+    ],
+    "checks": 7
+  }
+}

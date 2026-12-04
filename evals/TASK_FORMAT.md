@@ -45,6 +45,17 @@ before any experiment and never used to tune skills).
   correct but suspicious-looking parts (to measure false positives).
 - Record exact line ranges after the file is final.
 
+## Repair split
+
+`repair` uses `type: functional` with `skill_scope: target`. The task's grader
+specifies an `editable` file list and expected test-method count in `checks`.
+The prompt asks for working code; no JSON answer format is required. Hidden
+`test_checks.py` defines `unittest.TestCase` class `Checks`; `hidden/reference/`
+contains a checked solution. The grader runs trusted checks against a fresh
+copy of the baseline with only editable submissions overlaid. Protected-file
+changes score zero. Subtests are grouped by enclosing method, so no method can
+contribute more than one failure. See `docs/PREREG_REPAIR_PILOT.md` for limits.
+
 ## Rubric items
 Binary, observable in the text ("names at least two alternatives and why each
 was rejected"), not taste ("good architecture"). 6-10 items. Include items that

@@ -1,7 +1,7 @@
 # ALFA-Skills
 
-Eight engineering and research skills for AI agents — **each one measured** with
-controlled with-skill vs without-skill experiments.
+Eleven engineering and research skills for AI agents, with controlled
+with-skill vs without-skill evaluations and explicit experimental status.
 
 Skills follow the open [Agent Skills](https://agentskills.io) standard, so the
 same folders work in Claude Code, OpenAI Codex and other compatible agents.
@@ -16,9 +16,12 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-tester` | Spec-driven tests, strength measured by mutation testing | `mutate.py` |
 | `alfa-optimizer` | Profile-first optimisation with identical-output checks | `bench.py`, playbook |
 | `alfa-memory` | Decision log in the repo: decisions vs proposals vs reversals | `decisions.py` |
+| `alfa-debugger` | Reproduce failures, isolate causes, verify repairs | focused workflow |
+| `alfa-integrator` | Connect components with explicit boundary contracts | focused workflow |
+| `alfa-migrator` | Preserve data and behavior across version transitions | focused workflow |
 | `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
 
-> **Evaluation status (round 2, short requests):** when the user writes a short,
+> **Original eight skills — evaluation status (round 2, short requests):** when the user writes a short,
 > plain request instead of a detailed brief, the skills raised scores on Claude
 > Sonnet 5.5 (pooled +0.037, p = 0.0035, pre-registered) and made runs more
 > consistent. Most of the gain is `alfa-architect` (+0.20, significant after
@@ -37,12 +40,20 @@ Türkçe özet: [README.tr.md](README.tr.md).
 > Almost all skills cost extra tokens. Full numbers, raw data, a blind-judging
 > correction and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
 
+Three additions in v0.2.0: **alfa-debugger** (root-cause fixes),
+**alfa-integrator** (component boundaries), and **alfa-migrator** (safe version
+transitions). All three are experimental; see the [repair pilot](docs/EVALUATION_REPAIR.md).
+In 24 pilot runs Sonnet and Haiku each solved all six tasks with and without
+the target skill available. Sonnet loaded the skills and used 10.4% more tokens;
+Haiku did not load them. No added success benefit was demonstrated. Codex was
+not scored because its local file-tool preflight failed.
+
 ## Install
 
 Requires Python 3.9+.
 
 ```bash
-git clone https://github.com/<owner>/ALFA-Skills
+git clone https://github.com/yusufaltinkaynak-cloud/ALFA-Skills
 cd ALFA-Skills
 python scripts/install.py install                 # all skills, Claude Code + Codex, user level
 python scripts/install.py install --agent claude --project path/to/repo   # one project only
@@ -59,7 +70,7 @@ Where skills go:
 | Codex | `~/.agents/skills/` | `<repo>/.agents/skills/` |
 
 Claude Code users can also add the repo as a plugin marketplace:
-`/plugin marketplace add <owner>/ALFA-Skills`, then `/plugin install alfa-skills`.
+`/plugin marketplace add yusufaltinkaynak-cloud/ALFA-Skills`, then `/plugin install alfa-skills`.
 
 ## Use
 

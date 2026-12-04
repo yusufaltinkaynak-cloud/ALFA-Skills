@@ -4,7 +4,7 @@ description: Preserves project history and decisions in the repository so any pe
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.1.0"
+  version: "0.2.0"
   evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 

@@ -3,8 +3,9 @@
 
 For each (task, agent, arm, repetition) a fresh workspace is created outside the
 repository. Both arms get the identical prompt, model, tools and time limit; the
-only difference is that the `skill` arm's workspace contains all eight ALFA
-skills in the agent's project skill directory. The prompt never mentions skills.
+only difference is that the `skill` arm's workspace contains ALFA skills in the
+agent's project skill directory (only the target for repair tasks, the collection
+for older tasks). The prompt never mentions skills.
 
 Usage:
   python evals/harness/run.py --split dev --agents claude --reps 2
@@ -21,6 +22,7 @@ import concurrent.futures as cf
 import datetime as dt
 import json
 import re
+import random
 import shutil
 import subprocess
 import sys
@@ -78,6 +80,25 @@ CLAUDE_TOOLS = "Read,Grep,Glob,Edit,Write,Skill,Bash"
 SKILL_DIR = {"claude": ".claude/skills", "codex": ".agents/skills"}
 
 
+def capture(cmd, prompt: str, ws: Path, timeout: int):
+    """On timeout also stop CLI descendants before examining their workspace."""
+    p = subprocess.Popen(cmd, cwd=ws, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+                         start_new_session=sys.platform != "win32")
+    try:
+        out, err = p.communicate(prompt, timeout=timeout)
+        return out, err, False
+    except subprocess.TimeoutExpired:
+        if sys.platform == "win32":
+            subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+        else:
+            import os
+            import signal
+            os.killpg(p.pid, signal.SIGKILL)
+        out, err = p.communicate()
+        return out, (err or "") + "\ntimeout", True
+
+
 def prepare_workspace(task: dict, agent: str, arm: str, path: Path) -> None:
     if path.exists():
         shutil.rmtree(path)
@@ -90,6 +111,8 @@ def prepare_workspace(task: dict, agent: str, arm: str, path: Path) -> None:
         dest = path / SKILL_DIR[agent]
         for s in sorted(SKILLS.iterdir()):
             if (s / "SKILL.md").exists():
+                if task.get("skill_scope") == "target" and s.name != task["skill"]:
+                    continue
                 shutil.copytree(s, dest / s.name, ignore=shutil.ignore_patterns("__pycache__"))
 
 
@@ -99,13 +122,7 @@ def run_claude(prompt: str, ws: Path, model: str, timeout: int) -> dict:
            "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
            "--no-session-persistence", "--allowedTools", CLAUDE_TOOLS]
     t0 = time.time()
-    try:
-        p = subprocess.run(cmd, cwd=ws, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout)
-        out, err, timed_out = p.stdout, p.stderr, False
-    except subprocess.TimeoutExpired as e:
-        out = e.stdout.decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-        err, timed_out = "timeout", True
+    out, err, timed_out = capture(cmd, prompt, ws, timeout)
     rec = {"wall_s": round(time.time() - t0, 1), "timed_out": timed_out, "skills_used": [], "tool_calls": 0}
     final = {}
     for line in out.splitlines():
@@ -132,6 +149,8 @@ def run_claude(prompt: str, ws: Path, model: str, timeout: int) -> dict:
         "input_tokens": u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0),
         "output_tokens": u.get("output_tokens", 0),
         "num_turns": final.get("num_turns"),
+        "models_reported": sorted(final.get("modelUsage", {})),
+        "permission_denials": final.get("permission_denials", []),
         "stderr_tail": (err or "")[-500:],
     })
     return rec
@@ -150,13 +169,7 @@ def run_codex(prompt: str, ws: Path, model: str | None, timeout: int) -> dict:
         cmd += ["-m", model]
     cmd.append("-")
     t0 = time.time()
-    try:
-        p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout)
-        out, err, timed_out = p.stdout, p.stderr, False
-    except subprocess.TimeoutExpired as e:
-        out = e.stdout.decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-        err, timed_out = "timeout", True
+    out, err, timed_out = capture(cmd, prompt, ws, timeout)
     rec = {"wall_s": round(time.time() - t0, 1), "timed_out": timed_out, "skills_used": [], "tool_calls": 0}
     answer, inp_tok, out_tok, failed = "", 0, 0, False
     for line in out.splitlines():
@@ -195,15 +208,24 @@ def one_run(task, agent, arm, rep, model, codex_model, timeout, run_id, dry, pro
             "agent": agent, "arm": arm, "rep": rep, "workspace": str(ws),  # absolute here; the home directory is replaced by ~ when written
             "model": model if agent == "claude" else (codex_model or "default"),
             "started": dt.datetime.now(dt.timezone.utc).isoformat(), **(provenance or {})}
+    if task.get("skill_scope"):
+        base["skill_scope"] = task["skill_scope"]
+    task_hash = hashlib.sha256()
+    for f in sorted(p for p in task["dir"].rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+        task_hash.update(f.relative_to(task["dir"]).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
+    base["task_sha256"] = task_hash.hexdigest()
     if dry:
         return {**base, "dry_run": True}
     rec = run_claude(task["prompt"], ws, model, timeout) if agent == "claude" else run_codex(task["prompt"], ws, codex_model, timeout)
+    if task["type"] == "functional":
+        rec["submission"] = {rel: (ws / rel).read_text(encoding="utf-8", errors="replace")
+                             for rel in task["grader"]["editable"] if (ws / rel).is_file()}
     return {**base, **rec}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", required=True, choices=["dev", "final", "short"])
+    ap.add_argument("--split", required=True, choices=["dev", "final", "short", "repair"])
     ap.add_argument("--agents", default="claude")
     ap.add_argument("--arms", default="control,skill")
     ap.add_argument("--reps", type=int, default=2)
@@ -213,13 +235,16 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--seed", type=int, default=23, help="randomize job order reproducibly")
     a = ap.parse_args()
 
     tasks = list_tasks(a.split, a.tasks.split(",") if a.tasks else None)
     run_id = dt.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]
     jobs = [(t, ag, arm, r) for r in range(1, a.reps + 1) for t in tasks
             for ag in a.agents.split(",") for arm in a.arms.split(",")]
-    provenance = {"repo_commit": repo_commit(), "skills_sha256": skills_fingerprint()}
+    random.Random(a.seed).shuffle(jobs)
+    provenance = {"repo_commit": repo_commit(), "skills_sha256": skills_fingerprint(),
+                  "order_seed": a.seed, "timeout_s": a.timeout, "workers": a.workers}
     out = RESULTS / "raw" / a.split / f"{run_id}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     print(f"{len(jobs)} runs -> {out}  {provenance}")

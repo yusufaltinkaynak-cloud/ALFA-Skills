@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from common import BLIND_VERSION, RESULTS, TASKS, blind, last_json_block, load_task  # noqa: E402
 from run import claude_exe  # noqa: E402
+from functional import grade_functional  # noqa: E402
 
 PY = sys.executable
 
@@ -405,6 +406,8 @@ def main() -> int:
             g = grade_optimize(t, ans, ws)
         elif typ == "verdict":
             g = grade_verdict(t, ans, ws)
+        elif typ == "functional":
+            g = grade_functional(t, ans, ws)
         elif typ == "rubric":
             g = grade_rubric(t, ans, ws, a.judge_model)
         else:

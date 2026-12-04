@@ -1,6 +1,6 @@
 # ALFA-Skills (Türkçe özet)
 
-Yapay zekâ ajanları için sekiz mühendislik ve araştırma skill'i. Her biri,
+Yapay zekâ ajanları için on bir mühendislik ve araştırma skill'i. Her biri,
 aynı görevin skill'li ve skill'siz yapıldığı kontrollü deneylerle ölçülür.
 
 Skill'ler açık [Agent Skills](https://agentskills.io) standardındadır; aynı
@@ -17,7 +17,7 @@ klasörler Claude Code, OpenAI Codex ve uyumlu diğer ajanlarda çalışır.
 | `alfa-memory` | Kararları depoda kayıt altına alma (öneri ≠ karar) |
 | `alfa-director` | Çok ajanlı iş planı: bağımlılıklar, dosya başına tek yazar, bağımsız doğrulama |
 
-**Ölçüm sonucu (2. tur, kısa istekler):** Kullanıcı ayrıntılı tarif yerine kısa bir istek yazdığında skill'ler Claude Sonnet 5.5'te puanı yükseltti (birleşik +0.037, p = 0.0035, önceden kayıtlı) ve sonuçları daha istikrarlı yaptı. Kazancın çoğu `alfa-architect`'ten geliyor (+0.20, düzeltmeden sonra da anlamlı); bu skill artık "Sonnet'te kısa istekle destekleniyor" olarak işaretli. Haiku'da anlamlı etki yok; Haiku denemelerin yalnız yarısında skill'i yükledi. Diğer yedi skill deneysel kalıyor. Skill'ler yaklaşık %40 fazla token harcıyor.
+**İlk sekiz skill — ölçüm sonucu (2. tur, kısa istekler):** Kullanıcı ayrıntılı tarif yerine kısa bir istek yazdığında skill'ler Claude Sonnet 5.5'te puanı yükseltti (birleşik +0.037, p = 0.0035, önceden kayıtlı) ve sonuçları daha istikrarlı yaptı. Kazancın çoğu `alfa-architect`'ten geliyor (+0.20, düzeltmeden sonra da anlamlı); bu skill artık "Sonnet'te kısa istekle destekleniyor" olarak işaretli. Haiku'da anlamlı etki yok; Haiku denemelerin yalnız yarısında skill'i yükledi. Diğer yedi skill deneysel kalıyor. Skill'ler yaklaşık %40 fazla token harcıyor.
 
 **1. tur (v0.1.0, ayrıntılı istekler): sekiz skill'in hepsi "deneysel".** Skill başına iki
 kör görevle (toplam 16) yapılan ölçümde hiçbir skill, sekiz skill'i birlikte
@@ -33,3 +33,15 @@ harcar. Ayrıntılar, ham veri ve kör puanlama düzeltmesi:
 Kurulum: `python scripts/install.py install` (ayrıntılar İngilizce README'de).
 
 Lisans: MIT.
+
+## v0.2.0 eklemeleri
+
+- `alfa-debugger`: hatayı yeniden üretme, kök neden ve düzeltme doğrulaması.
+- `alfa-integrator`: bileşenler arası veri ve davranış uyumu.
+- `alfa-migrator`: veri ve davranışı koruyan sürüm geçişleri.
+
+Üçü de deneysel. Yeni altı görevle yapılan ölçüm: [onarım pilotu](docs/EVALUATION_REPAIR.md).
+24 denemede Sonnet ve Haiku hem skill yokken hem ilgili skill mevcutken altı
+görevin tamamını çözdü. Sonnet skill'leri yükledi ve ortalama %10,4 fazla token
+kullandı; Haiku hiç yüklemedi. Ek başarı artışı gösterilmedi. Codex, yerel dosya
+araçlarının ön kontrolde çalışmaması nedeniyle puanlanmadı.
