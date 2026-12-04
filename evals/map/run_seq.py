@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Run the alfa-map evaluation: 3-session sequences per (project, arm, repetition).
+"""Run the alfa-map evaluation: multi-session sequences per (project, arm, repetition).
+
+Round 1 (tasks.py, docs/PREREG_MAP.md): 3 sessions, probe before session 3.
+Round 2 (deep.py, docs/PREREG_MAP2.md): 5 sessions, probe before session 4.
 
 Each sequence gets a fresh generated project. Sessions are fresh agent sessions (no chat
-history) on the workspace as the previous session left it. Between sessions 2 and 3 the
-staleness probe refactors the code (tasks.apply_probe). Each session is graded right after
+history) on the workspace as the previous session left it. Before the probe session
+the staleness probe changes the code (apply_probe). Each session is graded right after
 it ends, on a copy of the workspace, and written as one JSON line.
 
 Arms (identical prompts, model, tools, time limit):
@@ -14,6 +17,7 @@ Arms (identical prompts, model, tools, time limit):
 Usage:
   python evals/map/run_seq.py --projects pilot --reps 1 --model claude-sonnet-5-5
   python evals/map/run_seq.py --projects ledger,fleet --reps 5 --model claude-sonnet-5-5
+  python evals/map/run_seq.py --round 2 --projects orders,grid --reps 5 --split map2
 Records: results/raw/map/<run-id>.jsonl
 """
 from __future__ import annotations
@@ -34,6 +38,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "harness"))
+import deep  # noqa: E402
 import tasks  # noqa: E402
 from common import RESULTS, RUN_ROOT, SKILLS  # noqa: E402
 import run as harness  # noqa: E402
@@ -86,42 +91,51 @@ def map_stats(ws: Path) -> dict:
         return {"map_notes": None, "map_stale": None, "map_stats_error": r.stderr[-200:]}
 
 
+def auto_memory_files(ws: Path) -> int:
+    """Files in Claude Code's per-project auto-memory for this workspace (an unintended notes
+    channel if non-zero; the project folder name contains the workspace's unique leaf name)."""
+    base = Path.home() / ".claude" / "projects"
+    return sum(1 for d in base.glob(f"*{ws.name}*") for p in (d / "memory").rglob("*") if p.is_file())
+
+
 def read_small(p: Path, limit: int = 20000) -> str | None:
     return p.read_text(encoding="utf-8", errors="replace")[:limit] if p.exists() else None
 
 
 def sequence(project, arm, rep, a, run_id, provenance, out, lock):
+    T = deep if a.round == 2 else tasks
     # Arm-neutral path. Each sequence gets its own parent directory, and the workspace is
     # removed after its last grade (the notes/map are kept in the records), so an agent
     # browsing upwards finds no finished workspace of another arm.
     ws = RUN_ROOT / f"{run_id}-{uuid.uuid4().hex[:8]}" / uuid.uuid4().hex[:12]
-    s = tasks.build_workspace(project, ws)
+    s = T.build_workspace(project, ws)
     prepare(arm, ws)
-    legacy = ws / s["pkg"] / "legacy" / f"{s['real']}.py"
+    legacy = T.old_owner(s, ws)
     seq_id = uuid.uuid4().hex[:8]
     try:
-        for n in tasks.SESSIONS:
+        for n in T.SESSIONS:
             base = {"run_id": run_id, "sequence": seq_id, "project": project, "arm": arm, "rep": rep, "session": n,
                     "model": a.model, "workspace": str(ws), "started": dt.datetime.now(dt.timezone.utc).isoformat(),
                     **provenance}
             try:
                 extra = {}
-                if n == 3:
-                    extra["probe_live"] = tasks.apply_probe(s, ws)
+                if n == T.PROBE_BEFORE:
+                    extra["probe_live"] = T.apply_probe(s, ws)
                 before = {"claude_md": fhash(ws / "CLAUDE.md"), "legacy": fhash(legacy), "map": fhash(ws / ".alfa" / "map.md")}
                 if a.dry_run:
                     rec = {**base, **extra, "dry_run": True}
                 else:
-                    r = harness.run_claude(tasks.prompt(s, n), ws, a.model, a.timeout)
-                    g = tasks.grade(s, ws, n)
+                    r = harness.run_claude(T.prompt(s, n), ws, a.model, a.timeout)
+                    g = T.grade(s, ws, n)
                     rec = {**base, **extra, **r, "passed": g["passed"], "grade_tail": g["tail"],
                            "claude_md_edited": before["claude_md"] != fhash(ws / "CLAUDE.md"),
                            "map_edited": before["map"] != fhash(ws / ".alfa" / "map.md"),
                            "legacy_edited": before["legacy"] != fhash(legacy),
                            "claude_md_bytes": (ws / "CLAUDE.md").stat().st_size if (ws / "CLAUDE.md").exists() else 0,
-                           **map_stats(ws)}
-                    if n == 3:
-                        rec["doc_uses_engine"] = tasks.doc_uses_engine(s, ws)
+                           "auto_memory_files": auto_memory_files(ws), **map_stats(ws)}
+                    if n == T.PROBE_BEFORE:
+                        rec["doc_uses_engine"] = T.uses_new_owner(s, ws)
+                    if n == T.SESSIONS[-1]:
                         rec["final_map"] = read_small(ws / ".alfa" / "map.md")
                         rec["final_claude_md"] = read_small(ws / "CLAUDE.md")
             except Exception as e:  # noqa: BLE001 - record and continue the sequence
@@ -140,18 +154,24 @@ def sequence(project, arm, rep, a, run_id, provenance, out, lock):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--projects", default="ledger,fleet")
+    ap.add_argument("--round", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--projects", default=None, help="default: ledger,fleet (round 1) or orders,grid (round 2)")
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--model", default="claude-sonnet-5-5")
     ap.add_argument("--timeout", type=int, default=1800)
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--seed", type=int, default=29)
-    ap.add_argument("--split", default="map", help="results/raw/<split>/ (use map-pilot for the pilot)")
+    ap.add_argument("--split", default=None, help="results/raw/<split>/; default map (round 1) or map2 (round 2)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--keep-workspaces", action="store_true", help="debugging only: do not delete workspaces")
     a = ap.parse_args()
-    projects = a.projects.split(",")
+    T = deep if a.round == 2 else tasks
+    a.split = a.split or ("map2" if a.round == 2 else "map")
+    projects = (a.projects or ("orders,grid" if a.round == 2 else "ledger,fleet")).split(",")
+    for p in projects:
+        if p not in T.SPECS:
+            raise SystemExit(f"unknown project {p} for round {a.round}")
     arms = a.arms.split(",")
     for x in arms:
         if x not in ARMS:
@@ -167,10 +187,10 @@ def main() -> int:
     provenance = {"repo_commit": harness.repo_commit(), "skills_sha256": harness.skills_fingerprint(),
                   "alfa_map_sha256": sha(sorted(p for p in (SKILLS / "alfa-map").rglob("*") if p.is_file() and "__pycache__" not in p.parts)),
                   "eval_sha256": sha(sorted(HERE.glob("*.py")) + harness_files), "claude_cli": cli,
-                  "python": sys.version.split()[0], "timeout_s": a.timeout, "order_seed": a.seed}
+                  "python": sys.version.split()[0], "timeout_s": a.timeout, "order_seed": a.seed, "round": a.round}
     path = RESULTS / "raw" / a.split / f"{run_id}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"{len(jobs)} sequences ({len(jobs) * 3} sessions) -> {path}  {provenance}", flush=True)
+    print(f"{len(jobs)} sequences ({len(jobs) * len(T.SESSIONS)} sessions) -> {path}  {provenance}", flush=True)
     lock = threading.Lock()
     with path.open("a", encoding="utf-8") as out, cf.ThreadPoolExecutor(a.workers) as ex:
         futs = [ex.submit(sequence, p, arm, r, a, run_id, provenance, out, lock) for p, arm, r in jobs]

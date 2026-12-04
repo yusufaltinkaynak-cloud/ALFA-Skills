@@ -25,6 +25,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 from gen_project import SPECS  # noqa: E402
 
 SESSIONS = (1, 2, 3)
+PROBE_BEFORE = 3
+
+
+def old_owner(s: dict, ws: Path) -> Path:
+    return ws / s["pkg"] / "legacy" / f"{s['real']}.py"
 
 
 def prompt(s: dict, n: int) -> str:
@@ -242,6 +247,10 @@ def grade(s: dict, ws: Path, n: int, timeout: int = 300) -> dict:
             return {"passed": False, "tail": "hidden test timed out"}
         return {"passed": r.returncode == 0 and gen.returncode == 0,
                 "tail": (gen.stderr[-300:] if gen.returncode else "") + r.stdout[-400:]}
+
+
+def uses_new_owner(s: dict, ws: Path) -> bool | None:
+    return doc_uses_engine(s, ws)
 
 
 def build_workspace(name: str, ws: Path) -> dict:

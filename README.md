@@ -60,6 +60,8 @@ the map **did not reduce tokens or cost**. It used 7 % more tokens (not signific
 and quality was equal. It did change behaviour: about 30 % fewer turns and far less
 searching before the first edit (exploratory). On Haiku the skill never triggered, yet the arm
 with it installed used about 25 % more tokens (small secondary run; cause unclear).
+A second, harder round (5 sessions, facts expensive to rediscover) is pre-registered in
+[docs/PREREG_MAP2.md](docs/PREREG_MAP2.md) and has not been run yet.
 
 Three additions in v0.2.0: **alfa-debugger** (root-cause fixes),
 **alfa-integrator** (component boundaries), and **alfa-migrator** (safe version

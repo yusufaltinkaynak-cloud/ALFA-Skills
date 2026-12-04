@@ -134,7 +134,8 @@ def run_claude(prompt: str, ws: Path, model: str, timeout: int) -> dict:
            "map_calls": 0}
     final = {}
     reads = 0
-    ev_in = ev_out = 0  # usage summed from assistant events, used if no result event (timeout)
+    # usage summed from assistant events, used if no result event arrives (timeout)
+    usage_sum = {"input_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0, "output_tokens": 0}
     seen_msgs = set()  # stream-json repeats a message's usage once per content block
     for line in out.splitlines():
         try:
@@ -161,21 +162,26 @@ def run_claude(prompt: str, ws: Path, model: str, timeout: int) -> dict:
         if ev.get("type") == "assistant" and ev.get("message", {}).get("id") not in seen_msgs:
             seen_msgs.add(ev.get("message", {}).get("id"))
             mu = ev.get("message", {}).get("usage") or {}
-            ev_in += mu.get("input_tokens", 0) + mu.get("cache_read_input_tokens", 0) + mu.get("cache_creation_input_tokens", 0)
-            ev_out += mu.get("output_tokens", 0)
+            for k in usage_sum:
+                usage_sum[k] += mu.get(k, 0) or 0
         if ev.get("type") == "result":
             final = ev
     u = final.get("usage", {})
     if not final:
         rec["usage_from_events"] = True
-        u = {"input_tokens": ev_in, "output_tokens": ev_out}
+        u = dict(usage_sum)
     rec.update({
         "answer": final.get("result", ""),
         "is_error": final.get("is_error", True) or timed_out,
         "cost_usd": final.get("total_cost_usd"),
         "input_tokens": u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0),
         "output_tokens": u.get("output_tokens", 0),
-        "num_turns": final.get("num_turns"),
+        "uncached_input_tokens": u.get("input_tokens", 0),
+        "cache_read_tokens": u.get("cache_read_input_tokens", 0),
+        "cache_creation_tokens": u.get("cache_creation_input_tokens", 0),
+        # with no result event (timeout), count turns as distinct assistant messages
+        "num_turns": final.get("num_turns") if final else len(seen_msgs - {None}),
+        "num_turns_from_events": not final,
         "models_reported": sorted(final.get("modelUsage", {})),
         "permission_denials": final.get("permission_denials", []),
         "stderr_tail": (err or "")[-500:],
