@@ -1,0 +1,12 @@
+{
+  "id": "repair-debugger-cache",
+  "skill": "alfa-debugger",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "solution.py"
+    ],
+    "checks": 7
+  }
+}

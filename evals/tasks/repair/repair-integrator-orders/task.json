@@ -1,0 +1,12 @@
+{
+  "id": "repair-integrator-orders",
+  "skill": "alfa-integrator",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "solution.py"
+    ],
+    "checks": 7
+  }
+}

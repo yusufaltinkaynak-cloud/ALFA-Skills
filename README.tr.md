@@ -1,6 +1,6 @@
 # ALFA-Skills (Türkçe özet)
 
-Yapay zekâ ajanları için sekiz mühendislik ve araştırma skill'i. Her biri,
+Yapay zekâ ajanları için on bir mühendislik ve araştırma skill'i. Her biri,
 aynı görevin skill'li ve skill'siz yapıldığı kontrollü deneylerle ölçülür.
 
 Skill'ler açık [Agent Skills](https://agentskills.io) standardındadır; aynı
@@ -33,3 +33,11 @@ harcar. Ayrıntılar, ham veri ve kör puanlama düzeltmesi:
 Kurulum: `python scripts/install.py install` (ayrıntılar İngilizce README'de).
 
 Lisans: MIT.
+
+## v0.2.0 eklemeleri
+
+- `alfa-debugger`: hatayı yeniden üretme, kök neden ve düzeltme doğrulaması.
+- `alfa-integrator`: bileşenler arası veri ve davranış uyumu.
+- `alfa-migrator`: veri ve davranışı koruyan sürüm geçişleri.
+
+Üçü de deneysel. Yeni altı görevle yapılan ölçüm: [onarım pilotu](docs/EVALUATION_REPAIR.md).

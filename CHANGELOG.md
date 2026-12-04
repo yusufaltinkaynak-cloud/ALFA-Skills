@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-04
+- Add experimental debugger, integrator and migrator skills; collection now has eleven skills.
+- Add six working-code evaluation tasks, deterministic hidden checks, executable
+  reference solutions and a predeclared model/skill comparison pilot.
+- Scope repair experiments to the target skill; randomize run order, record task
+  hashes and submissions, and terminate CLI child processes before grading timeouts.
+
 ## Unreleased — 2026-12-04
 - Round 2 evaluation with short, plain requests (pre-registered in
   docs/PREREG_SHORT_PROMPTS.md): 16 short tasks reusing the final workspaces and
