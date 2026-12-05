@@ -1,6 +1,6 @@
 # ALFA-Skills (Türkçe özet)
 
-Yapay zekâ ajanları için on iki mühendislik ve araştırma skill'i. Her biri,
+Yapay zekâ ajanları için on üç mühendislik ve araştırma skill'i. Her biri,
 aynı görevin skill'li ve skill'siz yapıldığı kontrollü deneylerle ölçülür.
 
 Skill'ler açık [Agent Skills](https://agentskills.io) standardındadır; aynı
@@ -43,6 +43,10 @@ Lisans: MIT.
 - `alfa-migrator`: veri ve davranışı koruyan sürüm geçişleri.
 
 **`alfa-map` (deneysel, iki kez ölçüldü, tasarruf bulunmadı):** Projeyle ilgili kısa ve doğrulanmış notları depoda (`.alfa/map.md`) tutar; sonraki oturumlar projeyi baştan taramaz. Her not dayandığı dosyalara içerik özetiyle (hash) bağlıdır; dosya değişince not "bayat" olarak işaretlenir. Harita her seferinde not not güncellenir, baştan yazılmaz. Önceki bir çalışmada LLM'in ürettiği bağlam dosyaları ajanların başarısını artırmadı, maliyeti ise %20'den fazla yükseltti ([Gloaguen ve ark., 2026](https://arxiv.org/abs/2602.11988)); bu yüzden harita özet içermez. Önceden kayıtlı ölçümün sonucu ([docs/EVALUATION_MAP.md](docs/EVALUATION_MAP.md)): Sonnet'te 3 oturumluk dizilerde harita **token'ı ve maliyeti azaltmadı**. Token %7 arttı (anlamlı değil), kalite aynı kaldı. Ama ajanın davranışını değiştirdi: yaklaşık %30 daha az tur attı ve ilk düzenlemeden önce çok daha az arama yaptı (keşif amaçlı bulgu; daha az tur 2. turda doğrulanmadı). Haiku skill'i hiç açmadı; yine de skill'in kurulu olduğu kolda yaklaşık %25 fazla token harcandı (küçük ikincil ölçüm, nedeni belirsiz). Daha büyük projelerde 5 oturumluk dizilerle yapılan, önceden kayıtlı ikinci tur ([docs/EVALUATION_MAP2.md](docs/EVALUATION_MAP2.md)) yine **token tasarrufu bulmadı** (×1,07, anlamlı değil). Üstelik harita, aynı not tutma rehberini içeren düz bir `CLAUDE.md`'ye göre yaklaşık %21 fazla token harcadı (Holm p = 0,009). Kalite aynı kaldı. 30 dizinin 11'i kullanım limiti yüzünden kaybedildi, örneklem küçük.
+
+**`alfa-notes` (deneysel, bir kez ölçüldü, tasarruf bulunmadı):** alfa-map sonuçlarından çıkan hafif tasarım. Notlar `CLAUDE.md` içindeki işaretli bir blokta durur; Claude Code kancası dosya özetini ekler ve bir notu yalnız dayandığı dosya değiştiğinde bildirir; betik hiç model çağırmaz. Önceden kayıtlı ölçümde ([docs/EVALUATION_NOTES.md](docs/EVALUATION_NOTES.md), 150 oturum, Sonnet) not tutmayan kola göre **token tasarrufu sağlamadı** (×0,96, anlamlı değil) ve düz notlardan yaklaşık %15 fazla token harcadı (Holm p = 0,003). Kalite aynı.
+
+**Asıl tasarruf sağlayan: düz notlar.** `CLAUDE.md`'de ajandan not tutmasını isteyen, neyin not edilmeye değer olduğunu anlatan kısa bir bölüm, sonraki oturumlarda not tutmayan kola göre yaklaşık %17 daha az token harcattı (önceden kayıtlı tekrar ölçüm, p = 0,0005; ilk kez 2. turda görülmüştü). 2. ve 3. turda bunun üstüne eklenen araçlar (alfa-map, alfa-notes) düz notlardan anlamlı ölçüde fazla token harcattı; nedeni ölçülmedi.
 
 Üçü de deneysel. Yeni altı görevle yapılan ölçüm: [onarım pilotu](docs/EVALUATION_REPAIR.md).
 24 denemede Sonnet ve Haiku hem skill yokken hem ilgili skill mevcutken altı

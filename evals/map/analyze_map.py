@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pre-registered analysis of the alfa-map evaluation (round 1: docs/PREREG_MAP.md,
-round 2: docs/PREREG_MAP2.md). The round is read from the records; rounds are never pooled.
+round 2: docs/PREREG_MAP2.md; round 3, alfa-notes: docs/PREREG_NOTES.md). The round is read from the records; rounds are never pooled.
 
 Unit of analysis: one sequence. Token, turn and time effects on the log10 scale.
 Effect = mean over projects of (mean map - mean comparison arm); permutation test within
@@ -12,6 +12,7 @@ when no final usage).
 
   round 1: 3 sessions, probe before session 3; Holm over H1, H1b, H2.
   round 2: 5 sessions, probe before session 4; Holm over H1, H1b, H2, H4.
+  round 3: as round 2, treatment arm anotes (alfa-notes); Holm over H1, H2.
 
 Usage: python evals/map/analyze_map.py results/raw/map/*.jsonl [--md results/map-summary.md] [--allow-mixed]
 """
@@ -31,7 +32,8 @@ from report import bootstrap_ci, diff, perm_p  # noqa: E402
 
 PRIMARY = "claude-sonnet-5-5"
 MARGIN = -0.10
-ROUNDS = {1: dict(sessions=(1, 2, 3), probe=3), 2: dict(sessions=(1, 2, 3, 4, 5), probe=4)}
+ROUNDS = {1: dict(sessions=(1, 2, 3), probe=3), 2: dict(sessions=(1, 2, 3, 4, 5), probe=4),
+          3: dict(sessions=(1, 2, 3, 4, 5), probe=4)}
 
 
 def load(files):
@@ -110,12 +112,14 @@ def main() -> int:
         raise SystemExit(f"error: records from several rounds {sorted(rounds)}; analyse each round separately")
     rnd = rounds.pop()
     S, P = ROUNDS[rnd]["sessions"], ROUNDS[rnd]["probe"]
+    T = "anotes" if rnd == 3 else "map"   # treatment arm
     later = S[1:]
     lab_later = f"sessions {later[0]}-{later[-1]}"
     lab_all = f"sessions {S[0]}-{S[-1]}"
     out = []
-    fps = Counter((r.get("alfa_map_sha256") or r.get("skills_sha256"), r.get("eval_sha256")) for r in recs)
-    out.append("Fingerprints (alfa-map skill, eval code): " + "; ".join(f"{s[:12] if s else '?'}/{e[:12] if e else '?'} ×{n}" for (s, e), n in fps.items()))
+    fps = Counter(((r.get("alfa_notes_sha256") if rnd == 3 else r.get("alfa_map_sha256")) or r.get("skills_sha256"),
+                   r.get("eval_sha256")) for r in recs)
+    out.append(f"Fingerprints ({'alfa-notes' if rnd == 3 else 'alfa-map'} skill, eval code): " + "; ".join(f"{s[:12] if s else '?'}/{e[:12] if e else '?'} ×{n}" for (s, e), n in fps.items()))
     if len(fps) > 1 and not a.allow_mixed:
         print("\n".join(out))
         raise SystemExit("error: records come from different skill or eval versions; pass --allow-mixed to pool them")
@@ -126,7 +130,7 @@ def main() -> int:
     def infra_error(r):
         # round 1: harness exceptions only (as pre-registered). Round 2 (amendment 1): also a
         # session the CLI ended with an error but not by timeout (rate/usage limit, API error).
-        return bool(r.get("error")) or (rnd == 2 and bool(r.get("is_error")) and not r.get("timed_out"))
+        return bool(r.get("error")) or (rnd >= 2 and bool(r.get("is_error")) and not r.get("timed_out"))
 
     def usable(ss):
         return set(ss) == set(S) and not any(infra_error(ss[i]) for i in ss)
@@ -145,9 +149,13 @@ def main() -> int:
         seqs = {k: v for k, v in mine.items() if usable(v)}
         out += [f"## {model}" + (" (primary)" if model == PRIMARY else " (secondary, no Holm)"), "",
                 "| Comparison | sequences | Effect | 95% CI | p | Holm p |", "|---|---|---|---|---|---|"]
-        tests = [(f"H1 map vs control: log10 tokens, {lab_later}", "map", "control", tok_later),
-                 (f"H1b map vs control: log10 tokens, {lab_all}", "map", "control", tok_all),
-                 (f"H2 map vs notes: log10 tokens, {lab_later}", "map", "notes", tok_later)]
+        if rnd == 3:
+            tests = [(f"H1 anotes vs control: log10 tokens, {lab_later}", T, "control", tok_later),
+                     (f"H2 anotes vs notes: log10 tokens, {lab_later}", T, "notes", tok_later)]
+        else:
+            tests = [(f"H1 map vs control: log10 tokens, {lab_later}", "map", "control", tok_later),
+                     (f"H1b map vs control: log10 tokens, {lab_all}", "map", "control", tok_all),
+                     (f"H2 map vs notes: log10 tokens, {lab_later}", "map", "notes", tok_later)]
         if rnd == 2:
             tests.append((f"H4 map vs control: log10 turns, {lab_later}", "map", "control", turns_later))
         rows, ps = [], []
@@ -165,12 +173,19 @@ def main() -> int:
             else:
                 out.append(f"| {name} | {n} | {d:+.3f} (×{10 ** d:.2f}) | [{ci[0]:+.3f}, {ci[1]:+.3f}] | {p:.4f} | "
                            f"{'–' if hp is None else f'{hp:.4f}'} |")
-        g = groups(seqs, model, "map", "control", passrate)
+        g = groups(seqs, model, T, "control", passrate)
         if g:
             lb = lower_one_sided(g)
-            out.append(f"| H3 map vs control: pass rate | {nseq(g)} | {diff(g):+.3f} | one-sided 95% lower bound {lb:+.3f}; "
+            out.append(f"| H3 {T} vs control: pass rate | {nseq(g)} | {diff(g):+.3f} | one-sided 95% lower bound {lb:+.3f}; "
                        f"margin {MARGIN:+.2f} → {'non-inferior' if lb > MARGIN else 'NOT shown non-inferior'} | – | – |")
-        secondary = [(f"wall time map vs control, log10, {lab_later}", "map", "control", wall_later)]
+        secondary = [(f"wall time {T} vs control, log10, {lab_later}", T, "control", wall_later)]
+        if rnd == 3:
+            secondary += [(f"tokens anotes vs control, log10, {lab_all}", T, "control", tok_all),
+                          (f"turns anotes vs control, log10, {lab_later}", T, "control", turns_later),
+                          (f"USD anotes vs control, log10, {lab_later}", T, "control", usd_later),
+                          (f"USD anotes vs notes, log10, {lab_later}", T, "notes", usd_later),
+                          (f"tokens notes vs control, log10, {lab_later} (replicates round-2 exploratory)",
+                           "notes", "control", tok_later)]
         if rnd == 2:
             secondary += [(f"USD map vs control, log10, {lab_later}", "map", "control", usd_later),
                           (f"turns map vs notes, log10, {lab_later}", "map", "notes", turns_later)]
@@ -209,6 +224,11 @@ def main() -> int:
                        f"map.py run {sum((r.get('map_calls') or 0) > 0 for r in sess)}/{len(sess)}")
                 kept = (f"{statistics.fmean(ss[last].get('map_notes') or 0 for ss in lst):.1f} notes, "
                         f"{statistics.fmean(ss[last].get('map_stale') or 0 for ss in lst):.1f} stale")
+            elif arm == "anotes":
+                act = (f"CLAUDE.md edited {sum(bool(r.get('claude_md_edited')) for r in sess)}/{len(sess)}, "
+                       f"unstamped anchors left {sum((r.get('anotes_unstamped') or 0) for r in sess)}")
+                kept = (f"{statistics.fmean(ss[last].get('anotes_notes') or 0 for ss in lst):.1f} notes, "
+                        f"{statistics.fmean(ss[last].get('anotes_stale') or 0 for ss in lst):.1f} stale")
             elif arm == "notes":
                 act = f"CLAUDE.md edited {sum(bool(r.get('claude_md_edited')) for r in sess)}/{len(sess)}"
                 kept = f"{statistics.fmean(ss[last].get('claude_md_bytes') or 0 for ss in lst):.0f} bytes"
@@ -216,11 +236,11 @@ def main() -> int:
                 act, kept = "–", "–"
             out.append(f"| {p} | {arm} | {k} / {ran[(p, arm)]} | {' / '.join(f'{x:.0f}k' for x in mt)} | "
                        f"{' / '.join(f'{x:.0f}' for x in mw)} | {' '.join(f'{x}/{k}' for x in pr)} | {probe} | {act} | {kept} |")
-        if rnd == 2:
+        if rnd >= 2:
             out += ["", f"Token composition, {lab_later}, mean per session (k tokens; exploratory):", "",
                     "| Arm | uncached input | cache read | cache write | output | turns | reads before first edit |",
                     "|---|---|---|---|---|---|---|"]
-            for arm in ("control", "notes", "map"):
+            for arm in ("control", "notes", T):
                 rs = [ss[i] for (m, p, ar, _), ss in seqs.items() if ar == arm for i in later]
                 if not rs:
                     continue
@@ -239,7 +259,7 @@ def main() -> int:
             by_arm[arm]["timed-out sessions"] += sum(bool(r.get("timed_out")) for r in ss.values())
             by_arm[arm]["probe not live"] += 0 if (P in ss and ss[P].get("probe_live")) else 1
             by_arm[arm]["sessions with no edit detected"] += sum(r.get("reads_before_edit") is None for r in ss.values())
-            if rnd == 2:
+            if rnd >= 2:
                 by_arm[arm]["CLI/API-error sessions"] += sum(bool(r.get("is_error")) and not r.get("timed_out") for r in ss.values())
                 by_arm[arm]["sequences with auto-memory files"] += int(any((r.get("auto_memory_files") or 0) > 0 for r in ss.values()))
                 by_arm[arm][f"session {P} passed by dropping the new owner"] += int(

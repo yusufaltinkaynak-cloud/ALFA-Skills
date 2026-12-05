@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased — 2026-12-04
+## Unreleased — 2026-12-05
+- alfa-notes evaluation (pre-registered in docs/PREREG_NOTES.md, results in
+  docs/EVALUATION_NOTES.md): 150 sessions on Sonnet, none excluded. No token saving vs
+  control (×0.96, p = 0.35); ×1.15 the tokens of plain CLAUDE.md notes (Holm p = 0.003);
+  equal quality. Plain notes vs control replicated: ×0.83 (p = 0.0005). alfa-notes stays
+  experimental. run_seq.py now stops starting sessions after a usage-limit message.
+- Add `alfa-notes` (experimental): lean successor to alfa-map. Notes in a
+  marked block of CLAUDE.md (no extra calls to read them), `- fact [files]` lines hashed by
+  script, SessionStart/PostToolUse hooks that report only stale notes, once per file
+  version (`notes.py setup|init|stamp|check|hook`). alfa-map is kept unchanged so its
+  measurements stay reproducible.
 - alfa-map round 2 (pre-registered in docs/PREREG_MAP2.md, results in
   docs/EVALUATION_MAP2.md): 5-session harness (evals/map/deep.py) on larger projects, 150
   sessions on Sonnet, 11 of 30 sequences lost to a usage limit. No token saving vs control

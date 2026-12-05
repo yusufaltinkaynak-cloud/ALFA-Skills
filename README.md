@@ -1,6 +1,6 @@
 # ALFA-Skills
 
-Twelve engineering and research skills for AI agents, with controlled
+Thirteen engineering and research skills for AI agents, with controlled
 with-skill vs without-skill evaluations and explicit experimental status.
 
 Skills follow the open [Agent Skills](https://agentskills.io) standard, so the
@@ -20,6 +20,7 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-integrator` | Connect components with explicit boundary contracts | focused workflow |
 | `alfa-migrator` | Preserve data and behavior across version transitions | focused workflow |
 | `alfa-map` | Verified project map in the repo, updated note by note; stale notes flagged by content hash | `map.py`, optional hook |
+| `alfa-notes` | Lean successor to alfa-map: short notes in a marked CLAUDE.md block; a hook script, not the model, flags stale notes | `notes.py` (hooks) |
 | `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
 
 > **Original eight skills — evaluation status (round 2, short requests):** when the user writes a short,
@@ -65,6 +66,19 @@ A second, pre-registered round with 5-session sequences on larger projects
 (×1.07, not significant), and the map used about 21 % more tokens than a plain `CLAUDE.md`
 with the same note-taking guidance (Holm p = 0.009). Quality was equal. 11 of 30 sequences
 were lost to a usage limit, so the samples are small.
+
+**alfa-notes (experimental, measured once, no saving found):** the lean redesign that
+follows from those results. Notes sit in a marked block of `CLAUDE.md`, and a Claude Code hook
+adds content hashes and reports a note only when a file it rests on has changed; the script
+never calls a model. In a pre-registered round ([docs/EVALUATION_NOTES.md](docs/EVALUATION_NOTES.md),
+150 sessions, Sonnet) it **did not save tokens** against no notes (×0.96, not significant) and
+used about 15 % more tokens than plain notes (Holm p = 0.003); quality was equal.
+
+**What did save tokens: plain notes.** A short `CLAUDE.md` section asking the agent to keep
+notes, with guidance on what is worth noting, used about 17 % fewer tokens than no notes in
+later sessions (pre-registered replication, p = 0.0005; first seen in round 2). In rounds 2 and 3,
+tooling on top of that (alfa-map, alfa-notes) used significantly more tokens than plain notes;
+the cause was not measured.
 
 Three additions in v0.2.0: **alfa-debugger** (root-cause fixes),
 **alfa-integrator** (component boundaries), and **alfa-migrator** (safe version
