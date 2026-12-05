@@ -1,6 +1,6 @@
 ---
 name: alfa-debugger
-description: Diagnose and fix a reported software failure by reproducing it, separating competing causes, and verifying the correction against the original failure and neighboring behavior. Use for crashes, incorrect output, intermittent failures, or regressions with a concrete symptom.
+description: Reproduce a reported failure, separate competing causes, fix it, and verify against the original symptom and nearby behavior. Use for crashes, wrong output, intermittent failures or regressions.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -41,5 +41,10 @@ correction. A disappearing symptom alone does not establish the cause.
 
 Conclude with the reproduced symptom, the causal mechanism, the correction,
 and the checks actually run. Keep any remaining hypothesis separate from the
-verified explanation. Scale investigation to the failure; a trivial typo does
-not need a hypothesis document.
+verified explanation.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip trying to reproduce the failure
+(or saying why it could not be reproduced) and verifying the fix against it.

@@ -48,6 +48,15 @@ Lisans: MIT.
 
 **Asıl tasarruf sağlayan: düz notlar.** `CLAUDE.md`'de ajandan not tutmasını isteyen, neyin not edilmeye değer olduğunu anlatan kısa bir bölüm, sonraki oturumlarda not tutmayan kola göre yaklaşık %17 daha az token harcattı (önceden kayıtlı tekrar ölçüm, p = 0,0005; ilk kez 2. turda görülmüştü). 2. ve 3. turda bunun üstüne eklenen araçlar (alfa-map, alfa-notes) düz notlardan anlamlı ölçüde fazla token harcattı; nedeni ölçülmedi.
 
+**Token tasarrufu için ayarlar (henüz ölçülmedi):**
+- Her kurulu skill'in açıklaması her oturumda bağlama yüklenir. Bu yüzden açıklamalar
+  yaklaşık yarıya indirildi (ölçülen `alfa-architect` hariç).
+- On skill'e "okumayı ve raporu göreve göre ölçekle, temel kontrolleri atlama" kuralı eklendi.
+- `install.py` artık varsayılan olarak `alfa-map` ve `alfa-notes`'u kurmuyor, çünkü bu
+  ikisi ölçümde düz notlardan pahalı çıktı. Kurmak için `--all` ya da `--skills` kullanılır.
+- Yalnız kullandığınız skill'leri kurun (`--skills`) ve projede bir kez `alfa-plain-notes`
+  çalıştırın. Kurulumdan sonra bu skill'i kaldırabilirsiniz; notlar çalışmaya devam eder.
+
 **`alfa-plain-notes` (öneriliyor; durum sonradan verildi):** tam olarak bu düz bölümü kurar (`plain_notes.py install`); kurulumdan sonra kanca ya da betik çalışmaz. Ölçülen şey metindi, skill'in kendisi ölçülmedi. Tasarruf yalnız Sonnet'te görüldü; 1. tur (daha kısa diziler) açık bir tasarruf göstermedi. Ölçülen dosyada yalnız bu bölüm vardı; başka içeriği olan bir `CLAUDE.md`'deki etkisi ölçülmedi.
 
 Üçü de deneysel. Yeni altı görevle yapılan ölçüm: [onarım pilotu](docs/EVALUATION_REPAIR.md).

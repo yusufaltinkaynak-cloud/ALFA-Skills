@@ -1,6 +1,6 @@
 ---
 name: alfa-security
-description: Use this skill whenever you are asked for a security review, vulnerability check, pentest-style code review, threat model, or whether code is safe to expose to users or the internet - and whenever reviewed code handles logins, sessions, user input, files, shell commands, SQL, secrets or access control. Provides a threat model, a sink scanner, source-to-sink tracing, an object-level authorisation sweep (IDOR) and a CWE checklist so that missing-authorisation and logic flaws are not overlooked.
+description: Security review with a threat model, sink scan, source-to-sink tracing, IDOR sweep and CWE checklist. Use for security, vulnerability or pentest reviews, threat models, whether code is safe to expose, and code with logins, sessions, input, files, shell, SQL, secrets or access control.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -52,6 +52,11 @@ fix. This skill is for defending code you are authorised to review.
 - Fixes must address the root cause (parameterised queries, allow-lists,
   ownership checks), not add a blocklist.
 - If the user asks for a specific output format, use it.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip any class in the checklist.
 
 ## Bundled scripts
 

@@ -1,6 +1,6 @@
 ---
 name: alfa-integrator
-description: Connect existing components and repair failures at their interfaces, including API payloads, units, identifiers, pagination, configuration and error propagation. Use when separately working modules must operate together or an end-to-end flow fails at a boundary.
+description: Connect components and fix failures at their interfaces (payloads, units, identifiers, pagination, configuration, errors). Use when separately working modules must work together or an end-to-end flow breaks at a boundary.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -45,3 +45,8 @@ tests does not prove that the components agree with each other.
 Report which boundaries changed, the end-to-end checks run, and any external
 connection that remains unverified. Additional rollout or live-system changes
 require their own task authorization; local integration does not imply them.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip checking the boundary contract on both sides.

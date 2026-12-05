@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased — 2026-12-05
+- Token diet (not yet measured):
+  - Descriptions of 13 skills shortened, from 5,838 to about 3,100 characters. They load in
+    every session. alfa-architect is unchanged, so its measured "supported" status still
+    refers to the text it was measured with.
+  - Ten skills gained a "Keep it proportionate" section. It keeps reading and write-up in
+    proportion to the task and names the core check that is never skipped.
+  - `install.py` now leaves out alfa-map and alfa-notes by default; use `--all` or
+    `--skills` to include them. Copies from an earlier install are still updated.
+  - A test caps description length.
+  - The earlier evaluations of the changed skills used the old texts. Shorter descriptions
+    may trigger less often; this was not measured.
 - Add `alfa-plain-notes` (recommended, status assigned after the fact; the skill itself was
   not evaluated): installs the note-taking text of the `notes` arm (about 17 % fewer tokens
   in later sessions than no notes on Sonnet, pre-registered secondary comparison; no clear

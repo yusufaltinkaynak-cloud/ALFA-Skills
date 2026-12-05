@@ -1,6 +1,6 @@
 ---
 name: alfa-notes
-description: Keeps short, verified project notes (traps, the file that really owns a behaviour, the command that actually works, couplings) in a marked block of CLAUDE.md, which loads with every session, so reading them needs no tool call; a script, not the model, flags notes whose files changed. Use only when the user asks for notes checked for staleness by script or hooks, and when a stale note is reported; for plain project notes use alfa-plain-notes, which installs the plain CLAUDE.md notes that were cheaper in measurement.
+description: Notes in a marked CLAUDE.md block, checked for staleness by script hooks (experimental; cost more tokens than plain notes). Use only when the user asks for hook-checked notes or a stale note is reported.
 license: MIT
 metadata:
   author: ALFA-Skills

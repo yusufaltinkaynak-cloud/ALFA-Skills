@@ -1,6 +1,6 @@
 ---
 name: alfa-auditor
-description: Use this skill whenever you are asked to review, audit or check code for bugs - "review this module", "find bugs", "is this ready for production", "check this PR", "second opinion on this code". Provides a systematic defect sweep (boundaries, conditions, mutable state, error handling, resources, time zones, concurrency, API misuse), evidence for every finding, and severity/confidence ranking, so fewer real bugs are missed and fewer false alarms are raised.
+description: Systematic bug review with a defect sweep, evidence for every finding, severity and confidence. Use when asked to review, audit or check code or a PR, find bugs, give a second opinion, or say whether code is ready for production.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -73,6 +73,11 @@ long one with guesses.
 Run [scripts/check_findings.py](scripts/check_findings.py) on your findings if
 you produced JSON, or confirm manually: each finding has location, evidence,
 severity and confidence; no duplicates; no style items in the defect list.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip the sweep of every function, the evidence for each finding and the "not checked" statement.
 
 ## Bundled scripts
 

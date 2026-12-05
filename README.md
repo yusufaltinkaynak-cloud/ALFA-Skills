@@ -19,9 +19,9 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-debugger` | Reproduce failures, isolate causes, verify repairs | focused workflow |
 | `alfa-integrator` | Connect components with explicit boundary contracts | focused workflow |
 | `alfa-migrator` | Preserve data and behavior across version transitions | focused workflow |
-| `alfa-map` | Verified project map in the repo, updated note by note; stale notes flagged by content hash | `map.py`, optional hook |
+| `alfa-map` | Verified project map in the repo, updated note by note; stale notes flagged by content hash (opt-in: `--all`/`--skills`) | `map.py`, optional hook |
 | `alfa-plain-notes` | Adds the note-taking section that saved tokens in evaluation to CLAUDE.md; nothing runs after setup | `plain_notes.py` (install only) |
-| `alfa-notes` | Lean successor to alfa-map: short notes in a marked CLAUDE.md block; a hook script, not the model, flags stale notes | `notes.py` (hooks) |
+| `alfa-notes` | Lean successor to alfa-map: short notes in a marked CLAUDE.md block; a hook script, not the model, flags stale notes (opt-in: `--all`/`--skills`) | `notes.py` (hooks) |
 | `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
 
 Status labels: **experimental** = no measured benefit yet; **supported** = a pre-registered
@@ -107,7 +107,8 @@ Requires Python 3.9+.
 ```bash
 git clone https://github.com/yusufaltinkaynak-cloud/ALFA-Skills
 cd ALFA-Skills
-python scripts/install.py install                 # all skills, Claude Code + Codex, user level
+python scripts/install.py install                 # default set, Claude Code + Codex, user level
+python scripts/install.py install --all           # also alfa-map and alfa-notes (opt-in, costlier)
 python scripts/install.py install --agent claude --project path/to/repo   # one project only
 python scripts/install.py install --skills alfa-auditor,alfa-tester      # a subset
 python scripts/install.py list
@@ -123,6 +124,17 @@ Where skills go:
 
 Claude Code users can also add the repo as a plugin marketplace:
 `/plugin marketplace add yusufaltinkaynak-cloud/ALFA-Skills`, then `/plugin install alfa-skills`.
+The plugin installs all fourteen skills, including the opt-in ones.
+
+**Keeping token use down.** Every installed skill's description is loaded in every session,
+and runs that used skills cost more tokens (about 40 % more on Sonnet in round 2). So:
+- Install only the skills you use (`--skills`); the default set leaves out alfa-map and
+  alfa-notes, which cost more than plain notes in measurement.
+- Run `alfa-plain-notes` once per project. Its text gave the only significant token saving
+  measured (the skill itself was not evaluated). After setup you may uninstall it; the notes
+  keep working.
+- In the next release the descriptions are about half as long, and ten skills ask the agent
+  to keep reading and write-up in proportion to the task. Neither change has been measured.
 
 ## Use
 

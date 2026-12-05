@@ -1,6 +1,6 @@
 ---
 name: alfa-tester
-description: Designs and writes tests that actually catch bugs. Derives cases from the specification (partitions, boundaries, error paths, properties), writes runnable automated tests, and measures their strength with mutation testing instead of trusting coverage. Use when asked to write tests, improve a test suite, find bugs through testing, design test scenarios, or check whether existing tests are good enough.
+description: Writes tests that catch bugs, with cases from the specification (partitions, boundaries, error paths, properties), strength measured by mutation testing. Use when asked to write tests, improve a test suite, design test scenarios, find bugs through testing, or judge existing tests.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -49,6 +49,12 @@ mutants.
 - Tests must be deterministic: fix random seeds, freeze time, no network.
 - Keep tests independent; no order dependence or shared mutable state.
 - Do not modify the code under test unless asked; report bugs instead.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip measuring test strength by mutation;
+if no mutation tool exists for the language, say so and seed a few faults by hand.
 
 ## Bundled scripts
 

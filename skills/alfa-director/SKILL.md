@@ -1,6 +1,6 @@
 ---
 name: alfa-director
-description: Coordinates work across several AI agents or people. Breaks a goal into tasks with explicit inputs, outputs and definitions of done, builds the dependency graph, assigns one writer per file or resource, runs independent work in parallel, routes every result through independent verification, and escalates decisions that belong to a human. Use when planning multi-agent or team work, splitting a project into parallel tasks, assigning work to Claude/Codex/subagents, or reviewing a work plan for conflicts and gaps.
+description: Plans work across several agents or people, with tasks that have definitions of done, dependencies, one writer per file, independent verification, human decisions escalated. Use when splitting work into parallel tasks, assigning it to Claude, Codex or subagents, or reviewing a team plan.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -48,6 +48,11 @@ author.
   coordination has a cost.
 - Agents' reports are claims: verify results (diff, tests, files) before
   declaring a task done.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip independent verification of every result.
 
 ## Bundled scripts
 

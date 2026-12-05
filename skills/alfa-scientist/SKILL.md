@@ -1,6 +1,6 @@
 ---
 name: alfa-scientist
-description: Scientific method for claims made from data or experiments. Turns a claim into testable hypotheses, looks for confounders and alternative explanations, runs null/permutation controls, checks prior work before calling anything new, and reports a calibrated verdict. Use when evaluating whether a pattern, correlation, A/B result, benchmark, discovery or "finding" is real, when designing an experiment, or when asked to validate or falsify a hypothesis.
+description: Tests claims made from data with hypotheses, confounders, null or permutation controls, a prior-work check and a calibrated verdict. Use when judging whether a pattern, correlation, A/B result, benchmark or discovery is real, designing an experiment, or falsifying a hypothesis.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -57,6 +57,11 @@ real until the evidence survives the controls below.
   silently.
 - Do the arithmetic. If you can run code, compute the numbers instead of
   estimating them by eye.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip the controls; treat no claim as clear-cut.
 
 ## Bundled scripts
 

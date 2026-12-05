@@ -1,6 +1,6 @@
 ---
 name: alfa-plain-notes
-description: Adds a short note-taking section to CLAUDE.md so the agent keeps notes on facts that cost effort to learn in a project (traps, the file that really owns a behaviour, the command that actually works, couplings) and later sessions start with them. The text is the one that saved tokens in the pre-registered round-3 ALFA-Skills evaluation. No hooks, scripts or extra files after setup. Use when asked to set up project notes, to make the agent remember what it learns about a codebase between sessions, or to cut tokens spent re-exploring a project.
+description: Adds the note-taking section that saved tokens in evaluation to CLAUDE.md, so later sessions start from what was learned. Use when asked to set up project notes, make the agent remember a codebase between sessions, or cut re-exploration tokens.
 license: MIT
 metadata:
   author: ALFA-Skills

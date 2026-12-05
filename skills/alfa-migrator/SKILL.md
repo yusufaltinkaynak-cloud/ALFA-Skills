@@ -1,6 +1,6 @@
 ---
 name: alfa-migrator
-description: Implement a requested dependency, API, data-schema or configuration migration while preserving existing behavior and data. Use for moving an existing system between explicit versions, including compatibility transitions, repeatable conversion and rollback or recovery.
+description: Migrate a dependency, API, data schema or configuration between explicit versions while preserving behavior and data, with rollback. Use for version upgrades and compatibility transitions.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -46,3 +46,8 @@ an upgrade.
 Summarize the source and target versions, preserved invariants, checks run,
 and the recovery limits. Preparing and testing a migration does not itself
 authorize applying it to production data.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip the behavior and data checks and the rollback path.

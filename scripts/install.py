@@ -11,7 +11,8 @@ never deletes skills it did not install. Existing directories that were not
 installed by ALFA-Skills are left alone unless --force is given.
 
 Examples:
-  python scripts/install.py install                       # all skills, both agents, user scope
+  python scripts/install.py install                       # default set, both agents, user scope
+  python scripts/install.py install --all                 # also the opt-in skills (alfa-map, alfa-notes)
   python scripts/install.py install --agent claude --project .
   python scripts/install.py install --skills alfa-auditor,alfa-tester
   python scripts/install.py list
@@ -30,6 +31,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS_SRC = ROOT / "skills"
 MANIFEST = ".alfa-skills-manifest.json"
 AGENT_DIRS = {"claude": ".claude", "codex": ".agents"}
+# Measured to cost more tokens than plain notes; installed only when named or with --all.
+OPT_IN = {"alfa-map", "alfa-notes"}
 SAFE_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
@@ -98,13 +101,17 @@ def main(argv: list[str] | None = None, home: Path | None = None) -> int:
     ap.add_argument("action", choices=["install", "uninstall", "list"])
     ap.add_argument("--agent", choices=["claude", "codex", "both"], default="both")
     ap.add_argument("--project", help="install into this project folder instead of your home folder")
-    ap.add_argument("--skills", help="comma-separated subset (default: all)")
+    ap.add_argument("--skills", help="comma-separated subset (default: all except opt-in skills)")
+    ap.add_argument("--all", action="store_true", help="install every skill, including the opt-in ones")
     ap.add_argument("--force", action="store_true", help="overwrite same-named skills not installed by us")
     args = ap.parse_args(argv)
     home = home or Path.home()
     version = (ROOT / "VERSION").read_text().strip()
     all_skills = available_skills()
     chosen = None
+    if args.all and (args.action != "install" or args.skills is not None):
+        print("--all works only with install and without --skills")
+        return 2
     if args.skills is not None:
         chosen = [s.strip() for s in args.skills.split(",") if s.strip()]
         if not chosen:
@@ -117,7 +124,14 @@ def main(argv: list[str] | None = None, home: Path | None = None) -> int:
 
     for dest in target_dirs(args.agent, args.project, home):
         if args.action == "install":
-            done = install(dest, chosen or all_skills, version, args.force)
+            # Opt-in skills already installed here by an earlier run are kept up to date.
+            owned = set(read_manifest(dest)["skills"])
+            default = [s for s in all_skills if args.all or s not in OPT_IN or s in owned]
+            kept = sorted(OPT_IN & owned & set(default)) if not args.all and chosen is None else []
+            done = install(dest, chosen or default, version, args.force)
+            if kept:
+                print(f"also updated opt-in skill(s) from an earlier install: {kept}; "
+                      f"remove with: uninstall --skills {','.join(kept)}")
             print(f"installed {len(done)} skill(s) v{version} -> {dest}")
         elif args.action == "uninstall":
             done = uninstall(dest, chosen)

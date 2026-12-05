@@ -91,6 +91,44 @@ def test_install_and_uninstall_roundtrip(tmp):
     assert not (tmp / ".claude/skills/.alfa-skills-manifest.json").exists()
 
 
+def test_default_install_skips_opt_in_skills(tmp):
+    inst = load(ROOT / "scripts/install.py")
+    assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
+    d = tmp / ".claude/skills"
+    assert (d / "alfa-plain-notes/SKILL.md").exists()
+    assert not (d / "alfa-map").exists() and not (d / "alfa-notes").exists()
+    assert inst.main(["install", "--agent", "claude", "--skills", "alfa-map"], home=tmp) == 0
+    assert (d / "alfa-map/SKILL.md").exists()
+    assert inst.main(["install", "--agent", "codex", "--all"], home=tmp) == 0
+    assert (tmp / ".agents/skills/alfa-notes/SKILL.md").exists()
+    assert inst.main(["install", "--all", "--skills", "alfa-map"], home=tmp) == 2
+    assert inst.main(["uninstall", "--all"], home=tmp) == 2
+
+
+def test_default_install_updates_earlier_opt_in_copies(tmp, capsys):
+    inst = load(ROOT / "scripts/install.py")
+    assert inst.main(["install", "--agent", "claude", "--all"], home=tmp) == 0
+    stale = tmp / ".claude/skills/alfa-notes/SKILL.md"
+    stale.write_text("old copy", encoding="utf-8")
+    capsys.readouterr()
+    assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
+    assert stale.read_text(encoding="utf-8") != "old copy"
+    assert "alfa-notes" in capsys.readouterr().out
+
+
+def test_description_budget():
+    """Descriptions load in every session; keep them short (architect is kept as measured)."""
+    import yaml
+    total = 0
+    for p in sorted(SK.glob("*/SKILL.md")):
+        desc = yaml.safe_load(p.read_text(encoding="utf-8").split("---")[1])["description"]
+        total += len(desc)
+        limit = 500 if p.parent.name == "alfa-architect" else 300
+        assert len(desc) <= limit, (p.parent.name, len(desc))
+        assert desc.isascii(), p.parent.name
+    assert total <= 3600, total
+
+
 def test_uninstall_subset_and_empty_skills_arg(tmp):
     inst = load(ROOT / "scripts/install.py")
     inst.main(["install", "--agent", "claude"], home=tmp)

@@ -1,6 +1,6 @@
 ---
 name: alfa-memory
-description: Preserves project history and decisions in the repository so any person or agent can recover them later. Extracts real decisions (not proposals or open questions) from conversations, notes or commits, records them in a dated DECISIONS.md log with reasons, rejected alternatives and status, marks superseded decisions, and answers "why did we do X?" from the log. Use when asked to record, log, remember or document decisions, write meeting notes or a project history, update a decision log or ADRs, or recall why something was decided.
+description: Decision log in the repository (DECISIONS.md, ADRs) that separates decisions from proposals and reversals, with reasons and dates. Use when asked to record, log, document or remember decisions, write meeting notes or a project history, or explain why something was decided.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -51,6 +51,11 @@ message often reverses an earlier "decision".
 - Keep secrets, credentials and personal data out of the log.
 - One decision per entry; link related entries by id.
 - Never rewrite or delete old entries; supersede them.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip classifying each item and quoting its source.
 
 ## Bundled scripts
 

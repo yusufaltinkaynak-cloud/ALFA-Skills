@@ -1,6 +1,6 @@
 ---
 name: alfa-optimizer
-description: Use this skill whenever code is too slow or uses too much memory, CPU, GPU or disk, or you are asked to speed something up, optimise, profile or benchmark it. Provides a measure-first workflow, a benchmark script that also proves outputs are unchanged, and a playbook of algorithm/data-structure fixes, so optimisations are both large and behaviour-preserving (same results, same order, same signatures).
+description: Measure-first optimisation with a benchmark that proves outputs are unchanged. Use when code is too slow or uses too much memory, CPU, GPU or disk, or when asked to speed up, optimise, profile or benchmark it.
 license: MIT
 metadata:
   author: ALFA-Skills
@@ -49,6 +49,11 @@ changes results. Guessing where time goes is usually wrong.
 - Do not trade correctness, safety or numerical precision for speed silently;
   if a trade-off exists, state it.
 - Say when something is already fast enough and stop.
+
+## Keep it proportionate
+
+Keep the reading and the write-up in proportion to the task. Read only the files the
+task needs and do not re-read a file that has not changed. Never skip measuring before and after and proving outputs unchanged.
 
 ## Bundled scripts
 
