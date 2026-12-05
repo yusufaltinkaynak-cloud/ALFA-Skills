@@ -1,6 +1,6 @@
 # ALFA-Skills (Türkçe özet)
 
-Yapay zekâ ajanları için on üç mühendislik ve araştırma skill'i. Her biri,
+Yapay zekâ ajanları için on dört mühendislik ve araştırma skill'i. Her biri,
 aynı görevin skill'li ve skill'siz yapıldığı kontrollü deneylerle ölçülür.
 
 Skill'ler açık [Agent Skills](https://agentskills.io) standardındadır; aynı
@@ -47,6 +47,8 @@ Lisans: MIT.
 **`alfa-notes` (deneysel, bir kez ölçüldü, tasarruf bulunmadı):** alfa-map sonuçlarından çıkan hafif tasarım. Notlar `CLAUDE.md` içindeki işaretli bir blokta durur; Claude Code kancası dosya özetini ekler ve bir notu yalnız dayandığı dosya değiştiğinde bildirir; betik hiç model çağırmaz. Önceden kayıtlı ölçümde ([docs/EVALUATION_NOTES.md](docs/EVALUATION_NOTES.md), 150 oturum, Sonnet) not tutmayan kola göre **token tasarrufu sağlamadı** (×0,96, anlamlı değil) ve düz notlardan yaklaşık %15 fazla token harcadı (Holm p = 0,003). Kalite aynı.
 
 **Asıl tasarruf sağlayan: düz notlar.** `CLAUDE.md`'de ajandan not tutmasını isteyen, neyin not edilmeye değer olduğunu anlatan kısa bir bölüm, sonraki oturumlarda not tutmayan kola göre yaklaşık %17 daha az token harcattı (önceden kayıtlı tekrar ölçüm, p = 0,0005; ilk kez 2. turda görülmüştü). 2. ve 3. turda bunun üstüne eklenen araçlar (alfa-map, alfa-notes) düz notlardan anlamlı ölçüde fazla token harcattı; nedeni ölçülmedi.
+
+**`alfa-plain-notes` (öneriliyor; durum sonradan verildi):** tam olarak bu düz bölümü kurar (`plain_notes.py install`); kurulumdan sonra kanca ya da betik çalışmaz. Ölçülen şey metindi, skill'in kendisi ölçülmedi. Tasarruf yalnız Sonnet'te görüldü; 1. tur (daha kısa diziler) açık bir tasarruf göstermedi. Ölçülen dosyada yalnız bu bölüm vardı; başka içeriği olan bir `CLAUDE.md`'deki etkisi ölçülmedi.
 
 Üçü de deneysel. Yeni altı görevle yapılan ölçüm: [onarım pilotu](docs/EVALUATION_REPAIR.md).
 24 denemede Sonnet ve Haiku hem skill yokken hem ilgili skill mevcutken altı

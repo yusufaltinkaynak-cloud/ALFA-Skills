@@ -40,7 +40,7 @@ def test_all_skills_valid():
     r = run(ROOT / "scripts/validate.py")
     assert r.returncode == 0, r.stdout
     ok = [l for l in r.stdout.splitlines() if l.startswith("OK ")]
-    assert len(ok) == 13, r.stdout
+    assert len(ok) == 14, r.stdout
 
 
 def test_validator_frontmatter_edge_cases(tmp):

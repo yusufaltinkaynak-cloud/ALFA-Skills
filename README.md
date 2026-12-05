@@ -1,6 +1,6 @@
 # ALFA-Skills
 
-Thirteen engineering and research skills for AI agents, with controlled
+Fourteen engineering and research skills for AI agents, with controlled
 with-skill vs without-skill evaluations and explicit experimental status.
 
 Skills follow the open [Agent Skills](https://agentskills.io) standard, so the
@@ -20,8 +20,14 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-integrator` | Connect components with explicit boundary contracts | focused workflow |
 | `alfa-migrator` | Preserve data and behavior across version transitions | focused workflow |
 | `alfa-map` | Verified project map in the repo, updated note by note; stale notes flagged by content hash | `map.py`, optional hook |
+| `alfa-plain-notes` | Adds the note-taking section that saved tokens in evaluation to CLAUDE.md; nothing runs after setup | `plain_notes.py` (install only) |
 | `alfa-notes` | Lean successor to alfa-map: short notes in a marked CLAUDE.md block; a hook script, not the model, flags stale notes | `notes.py` (hooks) |
 | `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
+
+Status labels: **experimental** = no measured benefit yet; **supported** = a pre-registered
+test passed after correction; **recommended** = the content it installs showed a measured
+benefit, but the label was assigned after the fact and the skill itself was not evaluated
+(`alfa-plain-notes`).
 
 > **Original eight skills — evaluation status (round 2, short requests):** when the user writes a short,
 > plain request instead of a detailed brief, the skills raised scores on Claude
@@ -79,6 +85,12 @@ notes, with guidance on what is worth noting, used about 17 % fewer tokens than 
 later sessions (pre-registered replication, p = 0.0005; first seen in round 2). In rounds 2 and 3,
 tooling on top of that (alfa-map, alfa-notes) used significantly more tokens than plain notes;
 the cause was not measured.
+
+**alfa-plain-notes (recommended, status assigned after the fact):** installs exactly that
+plain section (`plain_notes.py install`), with no hooks or scripts afterwards. The text was
+measured, the skill itself was not. The saving was shown on Sonnet only; round 1 (shorter
+sequences) showed no clear saving. The measured file held only this section, so the effect
+in a `CLAUDE.md` with other content was not measured.
 
 Three additions in v0.2.0: **alfa-debugger** (root-cause fixes),
 **alfa-integrator** (component boundaries), and **alfa-migrator** (safe version

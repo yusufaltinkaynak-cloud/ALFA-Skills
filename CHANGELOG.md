@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased — 2026-12-05
+- Add `alfa-plain-notes` (recommended, status assigned after the fact; the skill itself was
+  not evaluated): installs the note-taking text of the `notes` arm (about 17 % fewer tokens
+  in later sessions than no notes on Sonnet, pre-registered secondary comparison; no clear
+  saving in round 1) into CLAUDE.md (`--file` for other agents); append-only, idempotent,
+  keeps line endings and BOM. A test pins the text by hash to the measured one. The
+  alfa-notes and alfa-map descriptions now send plain note requests to alfa-plain-notes;
+  alfa-map no longer triggers on every code task.
 - alfa-notes evaluation (pre-registered in docs/PREREG_NOTES.md, results in
   docs/EVALUATION_NOTES.md): 150 sessions on Sonnet, none excluded. No token saving vs
   control (×0.96, p = 0.35); ×1.15 the tokens of plain CLAUDE.md notes (Holm p = 0.003);

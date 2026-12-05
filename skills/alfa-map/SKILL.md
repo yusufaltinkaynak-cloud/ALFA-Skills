@@ -1,6 +1,6 @@
 ---
 name: alfa-map
-description: Keeps a small, verified map of a codebase in the repository (.alfa/map.md) so later sessions start from what was already learned instead of re-scanning the project. Each note is one non-obvious fact (where something really lives, the command that actually works, a trap, a coupling between files) anchored to the files it rests on with a content hash; notes whose files changed are flagged stale and checked before use. The map is updated one note at a time as work proceeds, never rewritten. Use at the start of any task that reads or changes code in a repository (fixing a bug, adding a feature, refactoring, running tests), whenever a .alfa/map.md file exists, and when asked to map, index or remember a codebase or keep project knowledge between sessions.
+description: Keeps a small, verified map of a codebase in the repository (.alfa/map.md) so later sessions start from what was already learned instead of re-scanning the project. Each note is one non-obvious fact (where something really lives, the command that actually works, a trap, a coupling between files) anchored to the files it rests on with a content hash; notes whose files changed are flagged stale and checked before use. The map is updated one note at a time as work proceeds, never rewritten. Use whenever a .alfa/map.md file exists or the user asks for alfa-map or a project map; for plain project notes use alfa-plain-notes, which installs the plain CLAUDE.md notes that were cheaper in measurement.
 license: MIT
 metadata:
   author: ALFA-Skills

@@ -1,7 +1,7 @@
 {
   "name": "alfa-skills",
   "version": "0.2.0",
-  "description": "Thirteen engineering and research skills, with controlled evaluations and explicit experimental status.",
+  "description": "Fourteen engineering and research skills, with controlled evaluations and explicit experimental status.",
   "license": "MIT",
   "keywords": [
     "agent-skills",
