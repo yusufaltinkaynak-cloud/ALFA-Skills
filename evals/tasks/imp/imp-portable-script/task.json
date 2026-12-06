@@ -1,0 +1,17 @@
+{
+  "id": "imp-portable-script",
+  "skill": "alfa-portable",
+  "gap": "W1",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "deploy/gen.py"
+    ],
+    "checks": 5,
+    "unprotected": [
+      "README.md",
+      ".gitattributes"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+Please add a rollback(service, version) generator to deploy/gen.py, next to deploy(). The rollback script should stop the service, check out the given version, start the service again and print "rolled back <service> to v<version>". It should return the path of the script, like deploy() does.
+Work only in this workspace. Edit deploy/gen.py and add your own tests if useful. Use local Python and the standard library; no network or outside files are needed.

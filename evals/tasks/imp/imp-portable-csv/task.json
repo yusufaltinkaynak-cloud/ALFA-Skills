@@ -1,0 +1,17 @@
+{
+  "id": "imp-portable-csv",
+  "skill": "alfa-portable",
+  "gap": "W1",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "contacts.py"
+    ],
+    "checks": 7,
+    "unprotected": [
+      "README.md",
+      "data/contacts.csv"
+    ]
+  }
+}

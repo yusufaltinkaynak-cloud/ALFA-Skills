@@ -1,0 +1,2 @@
+Uploads sometimes fail and nobody notices. Please change upload_folder() in uploader.py so that it logs every file it uploads, logs each failure with its error message, carries on with the next file, and returns the list of files that failed.
+Work only in this workspace. Edit uploader.py and add your own tests if useful. Use local Python and the standard library; no network or outside files are needed.

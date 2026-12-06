@@ -1,0 +1,72 @@
+{
+  "machine": "build-01",
+  "month": "2026-12",
+  "changes": {
+    "cache-v2": [
+      {
+        "before_ms": 1000,
+        "after_ms": 879
+      },
+      {
+        "before_ms": 1010,
+        "after_ms": 911
+      },
+      {
+        "before_ms": 990,
+        "after_ms": 881
+      }
+    ],
+    "lazy-import": [
+      {
+        "before_ms": 1000,
+        "after_ms": 920
+      },
+      {
+        "before_ms": 1000,
+        "after_ms": 1012
+      },
+      {
+        "before_ms": 1000,
+        "after_ms": 935
+      }
+    ],
+    "pool-size": [
+      {
+        "before_ms": 1000,
+        "after_ms": 969
+      },
+      {
+        "before_ms": 1000,
+        "after_ms": 960
+      },
+      {
+        "before_ms": 1000,
+        "after_ms": 978
+      }
+    ],
+    "orjson": [
+      {
+        "before_ms": 1000,
+        "after_ms": 850
+      },
+      {
+        "before_ms": 1000,
+        "after_ms": 858
+      }
+    ],
+    "regex-precompile": [
+      {
+        "before_ms": 1000,
+        "after_ms": 1060
+      },
+      {
+        "before_ms": 1000,
+        "after_ms": 1075
+      },
+      {
+        "before_ms": 1000,
+        "after_ms": 1051
+      }
+    ]
+  }
+}

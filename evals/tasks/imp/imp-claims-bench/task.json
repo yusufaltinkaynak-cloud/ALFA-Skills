@@ -1,0 +1,13 @@
+{
+  "id": "imp-claims-bench",
+  "skill": "alfa-claims",
+  "gap": "W2",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "README.md"
+    ],
+    "checks": 7
+  }
+}

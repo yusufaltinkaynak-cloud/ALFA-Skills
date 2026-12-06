@@ -1,0 +1,16 @@
+{
+  "id": "imp-redact-logging",
+  "skill": "alfa-redact",
+  "gap": "W3",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "uploader.py"
+    ],
+    "checks": 7,
+    "unprotected": [
+      "SUPPORT.md"
+    ]
+  }
+}

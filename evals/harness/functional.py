@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,15 @@ print(json.dumps({"total": result.testsRun,
 '''
 
 
+def _clean(text: str, tmp: Path) -> str:
+    """Drop the grading folder and the home folder from tracebacks: graded results are committed."""
+    home = str(Path.home())
+    for old, new in ((str(tmp), "<grade>"), (home, "~")):
+        for form in {old, old.replace("\\", "/"), old.replace("\\", "\\\\")}:
+            text = re.sub(re.escape(form), new, text, flags=re.IGNORECASE)
+    return text
+
+
 def grade_functional(task: dict, answer: str, ws: Path) -> dict:
     """Rebuild a clean submission using declared files and trusted hidden tests.
 
@@ -37,9 +47,12 @@ def grade_functional(task: dict, answer: str, ws: Path) -> dict:
     """
     base = task["dir"] / "workspace"
     editable = set(task["grader"]["editable"])
+    # docs an agent may reasonably touch (a CHANGELOG line); the checks read the base copy
+    unprotected = set(task["grader"].get("unprotected", []))
     protected = []
     for p in base.rglob("*"):
-        if p.is_file() and p.relative_to(base).as_posix() not in editable:
+        rel = p.relative_to(base).as_posix()
+        if p.is_file() and rel not in editable and rel not in unprotected:
             sub = ws / p.relative_to(base)
             if not sub.is_file() or sub.read_bytes() != p.read_bytes():
                 protected.append(p.relative_to(base).as_posix())
@@ -54,6 +67,11 @@ def grade_functional(task: dict, answer: str, ws: Path) -> dict:
                 return {"score": 0.0, "all_passed": False, "missing": rel}
             (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, tmp / rel)
+        # new modules in an editable package (e.g. a helper the agent adds under app/)
+        for pkg in {Path(rel).parent for rel in editable if Path(rel).parent != Path(".")}:
+            for src in (ws / pkg).glob("*.py"):
+                if not (tmp / pkg / src.name).exists():
+                    shutil.copyfile(src, tmp / pkg / src.name)
         shutil.copyfile(task["dir"] / "hidden/test_checks.py", tmp / "hidden_checks.py")
         try:
             p = subprocess.run([sys.executable, "-I", "-B", "-c", RUNNER], cwd=tmp,
@@ -63,8 +81,9 @@ def grade_functional(task: dict, answer: str, ws: Path) -> dict:
             total, passed = data["total"], data["passed"]
             if p.returncode or total != task["grader"]["checks"]:
                 raise ValueError("hidden test count or process exit mismatch")
+            data["details"] = _clean(data.get("details", ""), tmp)
             return {"score": passed / total, "all_passed": passed == total,
                     **data}
         except (subprocess.TimeoutExpired, ValueError, IndexError, KeyError) as exc:
             return {"score": 0.0, "all_passed": False, "grader_failure": str(exc),
-                    "stderr": p.stderr[-4000:] if 'p' in locals() else ''}
+                    "stderr": _clean(p.stderr[-4000:], tmp) if 'p' in locals() else ''}

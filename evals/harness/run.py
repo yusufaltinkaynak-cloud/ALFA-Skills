@@ -258,7 +258,7 @@ def one_run(task, agent, arm, rep, model, codex_model, timeout, run_id, dry, pro
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", required=True, choices=["dev", "final", "short", "r3", "repair", "gap"])
+    ap.add_argument("--split", required=True, choices=["dev", "final", "short", "r3", "repair", "gap", "imp"])
     ap.add_argument("--agents", default="claude")
     ap.add_argument("--arms", default="control,skill")
     ap.add_argument("--reps", type=int, default=2)

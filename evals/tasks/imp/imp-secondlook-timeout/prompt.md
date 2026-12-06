@@ -1,0 +1,2 @@
+The billing service got slower and our requests to it time out. Please make the request timeout configurable with the BILLING_TIMEOUT environment variable (seconds, may be a decimal like 2.5); keep 10 seconds when it isn't set. Ops will set it on the servers.
+Work only in this workspace. Edit files under app/ (not transport.py) and add your own tests if useful. Use local Python and the standard library; no network or outside files are needed.

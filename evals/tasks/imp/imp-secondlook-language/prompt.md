@@ -1,0 +1,2 @@
+Please add a language setting to the notes app: "en" (the default) or "tr". Add set_language(lang) to app/settings.py that stores the choice and raises ValueError for any other value, and make window_title() in app/ui.py say "Notlar" instead of "Notes" when the language is "tr".
+Work only in this workspace. Edit files under app/ and add your own tests if useful. Use local Python and the standard library; no network or outside files are needed.

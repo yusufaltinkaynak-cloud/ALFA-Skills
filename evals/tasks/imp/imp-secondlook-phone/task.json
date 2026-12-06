@@ -1,0 +1,16 @@
+{
+  "id": "imp-secondlook-phone",
+  "skill": "alfa-second-look",
+  "gap": "W5",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "crm/__init__.py",
+      "crm/models.py",
+      "crm/store.py",
+      "crm/api.py"
+    ],
+    "checks": 7
+  }
+}

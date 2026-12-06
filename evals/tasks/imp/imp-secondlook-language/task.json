@@ -1,0 +1,18 @@
+{
+  "id": "imp-secondlook-language",
+  "skill": "alfa-second-look",
+  "gap": "W4",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "app/settings.py",
+      "app/ui.py",
+      "app/__init__.py"
+    ],
+    "checks": 7,
+    "unprotected": [
+      "CHANGELOG.md"
+    ]
+  }
+}
