@@ -2,7 +2,7 @@
 
 ## 0.3.0 — 2026-12-06 (unreleased)
 
-- Implicit-requirement task round (docs/PREREG_IMPLICIT_PILOT.md, `evals/tasks/imp/`): 7 tasks where the prompt does not state the requirement but the workspace does (a doc, the existing code or data). `test_implicit_*` checks; variants graded in `tests/test_imp_variants.py`. Pilot result to follow.
+- Implicit-requirement task round (docs/PREREG_IMPLICIT_PILOT.md, `evals/tasks/imp/`): 7 tasks where the prompt does not state the requirement but the workspace does (a doc, the existing code or data). `test_implicit_*` checks; variants graded in `tests/test_imp_variants.py`. Pilot (docs/IMPLICIT_PILOT_RESULTS.md): 91/94 checks passed; one run of imp-redact-logging logged home paths, the user name and e-mail addresses without applying SUPPORT.md, so that task is kept and the other 6 are dropped.
 - Gap task harvest (docs/PREREG_GAP_PILOT.md, docs/GAP_PILOT_RESULTS.md): 7 script-scored tasks for W1–W5. Sonnet without skills passed all 98 hidden checks, so no task was kept; the four new skills stay experimental.
 - Weakness catalog (docs/WEAKNESSES.md). It lists 8 kinds of agent mistakes observed in this
   repository, from independent audits, CI and the CEO. Redesign plan in docs/REDESIGN.md.
