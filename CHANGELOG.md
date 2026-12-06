@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased — 2026-12-05
+## 0.3.0 — 2026-12-06 (unreleased)
+- Weakness catalog (docs/WEAKNESSES.md). It lists 8 kinds of agent mistakes observed in this
+  repository, from independent audits, CI and the CEO. Redesign plan in docs/REDESIGN.md.
+- Add four experimental, not yet measured skills, each with a standard-library check:
+  - `alfa-portable` (`portcheck.py`), for platform and encoding edge cases;
+  - `alfa-claims` (`claimcheck.py`), for claims beyond the evidence;
+  - `alfa-redact` (`leakscan.py`), for personal data in outputs;
+  - `alfa-second-look`, an independent review with three standing questions.
+- `alfa-tester`: pin expected values as fixed literals and check return codes.
+- `install.py`: the default set is now architect, plain-notes, tester and the four new
+  skills. The others are opt-in.
 - Token diet (not yet measured):
   - Descriptions of 13 skills shortened, from 5,838 to about 3,100 characters. They load in
     every session. alfa-architect is unchanged, so its measured "supported" status still

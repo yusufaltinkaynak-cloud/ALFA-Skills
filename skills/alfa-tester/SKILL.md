@@ -4,7 +4,7 @@ description: Writes tests that catch bugs, with cases from the specification (pa
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 
@@ -45,6 +45,9 @@ mutants.
 ## Rules
 
 - Assert exact values and exact exception types; avoid assertions that cannot fail.
+- Pin expected values as fixed literals (or a hash), not by reading the same source the code
+  under test reads: if both change together, the test still passes (docs/WEAKNESSES.md, W7).
+- Check the return code or exit status of every command a test runs, not only its output.
 - Never weaken or delete a failing test to make the suite green without saying so.
 - Tests must be deterministic: fix random seeds, freeze time, no network.
 - Keep tests independent; no order dependence or shared mutable state.

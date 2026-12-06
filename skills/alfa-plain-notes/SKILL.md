@@ -4,7 +4,7 @@ description: Adds the note-taking section that saved tokens in evaluation to CLA
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "recommended (status assigned after the fact): its text saved about 17 % tokens in later sessions vs no notes on Sonnet, equal quality (pre-registered secondary comparison, p = 0.0005, docs/EVALUATION_NOTES.md); the skill itself was not evaluated"
 ---
 

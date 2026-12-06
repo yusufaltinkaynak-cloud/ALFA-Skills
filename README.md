@@ -1,6 +1,6 @@
 # ALFA-Skills
 
-Fourteen engineering and research skills for AI agents, with controlled
+Eighteen engineering and research skills for AI agents, with controlled
 with-skill vs without-skill evaluations and explicit experimental status.
 
 Skills follow the open [Agent Skills](https://agentskills.io) standard, so the
@@ -10,19 +10,30 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | Skill | What it makes the agent do | Bundled tools |
 |-------|---------------------------|---------------|
 | `alfa-architect` | Constraint-first architecture and technology choices, ADRs | decision matrix, ADR template |
-| `alfa-scientist` | Hypotheses, confounder checks, null/permutation controls, calibrated verdicts | `permutation_test.py`, hypothesis record |
-| `alfa-auditor` | Independent defect hunt with evidence, severity and confidence | defect taxonomy, `check_findings.py` |
-| `alfa-security` | Threat model, source-to-sink tracing, authorisation sweep | `scan_sinks.py`, CWE checklist |
+| `alfa-scientist` (opt-in) | Hypotheses, confounder checks, null/permutation controls, calibrated verdicts | `permutation_test.py`, hypothesis record |
+| `alfa-auditor` (opt-in) | Independent defect hunt with evidence, severity and confidence | defect taxonomy, `check_findings.py` |
+| `alfa-security` (opt-in) | Threat model, source-to-sink tracing, authorisation sweep | `scan_sinks.py`, CWE checklist |
 | `alfa-tester` | Spec-driven tests, strength measured by mutation testing | `mutate.py` |
-| `alfa-optimizer` | Profile-first optimisation with identical-output checks | `bench.py`, playbook |
-| `alfa-memory` | Decision log in the repo: decisions vs proposals vs reversals | `decisions.py` |
-| `alfa-debugger` | Reproduce failures, isolate causes, verify repairs | focused workflow |
-| `alfa-integrator` | Connect components with explicit boundary contracts | focused workflow |
-| `alfa-migrator` | Preserve data and behavior across version transitions | focused workflow |
-| `alfa-map` | Verified project map in the repo, updated note by note; stale notes flagged by content hash (opt-in: `--all`/`--skills`) | `map.py`, optional hook |
+| `alfa-optimizer` (opt-in) | Profile-first optimisation with identical-output checks | `bench.py`, playbook |
+| `alfa-memory` (opt-in) | Decision log in the repo: decisions vs proposals vs reversals | `decisions.py` |
+| `alfa-debugger` (opt-in) | Reproduce failures, isolate causes, verify repairs | focused workflow |
+| `alfa-integrator` (opt-in) | Connect components with explicit boundary contracts | focused workflow |
+| `alfa-migrator` (opt-in) | Preserve data and behavior across version transitions | focused workflow |
+| `alfa-map` (opt-in) | Verified project map in the repo, updated note by note; stale notes flagged by content hash | `map.py`, optional hook |
 | `alfa-plain-notes` | Adds the note-taking section that saved tokens in evaluation to CLAUDE.md; nothing runs after setup | `plain_notes.py` (install only) |
-| `alfa-notes` | Lean successor to alfa-map: short notes in a marked CLAUDE.md block; a hook script, not the model, flags stale notes (opt-in: `--all`/`--skills`) | `notes.py` (hooks) |
-| `alfa-director` | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
+| `alfa-notes` (opt-in) | Lean successor to alfa-map: short notes in a marked CLAUDE.md block; a hook script, not the model, flags stale notes | `notes.py` (hooks) |
+| `alfa-director` (opt-in) | Multi-agent plans: dependencies, one writer per file, independent verification | `check_plan.py` |
+| `alfa-portable` (new) | Code that works on Windows, macOS and Linux: encodings, line endings, paths, interpreters | `portcheck.py` |
+| `alfa-claims` (new) | Reports and PR texts that claim no more than their evidence | `claimcheck.py` |
+| `alfa-redact` (new) | No home paths, e-mail addresses or names in commits, records or published files | `leakscan.py` |
+| `alfa-second-look` (new) | Independent review before done, with three standing questions authors miss | reviewer brief |
+
+The four new skills each target a gap observed in this repository ([docs/WEAKNESSES.md](docs/WEAKNESSES.md));
+none has been measured yet ([docs/REDESIGN.md](docs/REDESIGN.md)). The default set is the skills with a
+measured benefit plus those that target a catalogued gap. Skills marked opt-in showed no
+lasting measured benefit or cost more tokens; `install.py` installs them only with `--all` or
+`--skills`. When you re-run `install` over an older default install, opt-in skills you did not
+choose by name are removed (reinstall any with `--skills <name>`).
 
 Status labels: **experimental** = no measured benefit yet; **supported** = a pre-registered
 test passed after correction; **recommended** = the content it installs showed a measured
@@ -108,7 +119,7 @@ Requires Python 3.9+.
 git clone https://github.com/yusufaltinkaynak-cloud/ALFA-Skills
 cd ALFA-Skills
 python scripts/install.py install                 # default set, Claude Code + Codex, user level
-python scripts/install.py install --all           # also alfa-map and alfa-notes (opt-in, costlier)
+python scripts/install.py install --all           # also the opt-in skills
 python scripts/install.py install --agent claude --project path/to/repo   # one project only
 python scripts/install.py install --skills alfa-auditor,alfa-tester      # a subset
 python scripts/install.py list
@@ -124,12 +135,12 @@ Where skills go:
 
 Claude Code users can also add the repo as a plugin marketplace:
 `/plugin marketplace add yusufaltinkaynak-cloud/ALFA-Skills`, then `/plugin install alfa-skills`.
-The plugin installs all fourteen skills, including the opt-in ones.
+The plugin installs all eighteen skills, including the opt-in ones.
 
 **Keeping token use down.** Every installed skill's description is loaded in every session,
 and runs that used skills cost more tokens (about 40 % more on Sonnet in round 2). So:
-- Install only the skills you use (`--skills`); the default set leaves out alfa-map and
-  alfa-notes, which cost more than plain notes in measurement.
+- Install only the skills you use (`--skills`). The default set has seven skills: architect,
+  plain-notes, tester and the four new ones. It leaves out the opt-in skills.
 - Run `alfa-plain-notes` once per project. Its text gave the only significant token saving
   measured (the skill itself was not evaluated). After setup you may uninstall it; the notes
   keep working.

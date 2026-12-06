@@ -4,7 +4,7 @@ description: Connect components and fix failures at their interfaces (payloads, 
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "experimental; see docs/EVALUATION_REPAIR.md"
 ---
 

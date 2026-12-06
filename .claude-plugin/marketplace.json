@@ -7,8 +7,8 @@
     {
       "name": "alfa-skills",
       "source": "./",
-      "description": "Fourteen engineering and research skills for Claude Code and other Agent Skills clients.",
-      "version": "0.2.0"
+      "description": "Eighteen engineering and research skills for Claude Code and other Agent Skills clients.",
+      "version": "0.3.0"
     }
   ]
 }

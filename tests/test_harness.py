@@ -101,7 +101,7 @@ def test_blind_drops_arm_revealing_sentences():
     leaks = [
         "I wrote the log to " + path + ".",
         "Saved ~/.alfa-skills-evals/run/abc/plan.json.",
-        "See /home/u/work/codex/skill/r2/out.json for details.",
+        "See /home/u/work/codex/skill/r2/out.json for details.",  # leakscan: ok
         "I ran .claude/skills/alfa-director/scripts/check_plan.py on it.",
         "Following .agents/skills/alfa-memory/SKILL.md here.",
         "I haven't run this through the skill's `check_plan.py` validator.",

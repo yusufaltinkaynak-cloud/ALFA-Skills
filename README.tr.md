@@ -1,6 +1,6 @@
 # ALFA-Skills (Türkçe özet)
 
-Yapay zekâ ajanları için on dört mühendislik ve araştırma skill'i. Her biri,
+Yapay zekâ ajanları için on sekiz mühendislik ve araştırma skill'i. Her biri,
 aynı görevin skill'li ve skill'siz yapıldığı kontrollü deneylerle ölçülür.
 
 Skill'ler açık [Agent Skills](https://agentskills.io) standardındadır; aynı
@@ -52,8 +52,17 @@ Lisans: MIT.
 - Her kurulu skill'in açıklaması her oturumda bağlama yüklenir. Bu yüzden açıklamalar
   yaklaşık yarıya indirildi (ölçülen `alfa-architect` hariç).
 - On skill'e "okumayı ve raporu göreve göre ölçekle, temel kontrolleri atlama" kuralı eklendi.
-- `install.py` artık varsayılan olarak `alfa-map` ve `alfa-notes`'u kurmuyor, çünkü bu
-  ikisi ölçümde düz notlardan pahalı çıktı. Kurmak için `--all` ya da `--skills` kullanılır.
+- `install.py` artık varsayılan olarak yedi skill kuruyor: architect, plain-notes, tester ve
+  dört yeni skill. Eski bir kurulumun üstüne yeniden `install` çalıştırılırsa, adıyla
+  seçilmemiş isteğe bağlı skill'ler kaldırılır. Faydası ölçümde kalıcı görülmeyen ya da pahalı
+  çıkan diğerleri yalnız `--all` ya da
+  `--skills` ile kurulur.
+
+**Dört yeni skill (henüz ölçülmedi):** Her biri bu depoda gözlenen gerçek bir zaafı hedefliyor
+([docs/WEAKNESSES.md](docs/WEAKNESSES.md)). `alfa-portable` kodun Windows, macOS ve Linux'ta
+çalışmasını, `alfa-claims` raporların kanıttan fazlasını iddia etmemesini, `alfa-redact` kişisel
+bilginin commit'lere ve kayıtlara sızmamasını sağlar. `alfa-second-look` ise iş bitince bağımsız
+bir ajana inceletir. Ölçüm planı: [docs/REDESIGN.md](docs/REDESIGN.md).
 - Yalnız kullandığınız skill'leri kurun (`--skills`) ve projede bir kez `alfa-plain-notes`
   çalıştırın. Kurulumdan sonra bu skill'i kaldırabilirsiniz; notlar çalışmaya devam eder.
 

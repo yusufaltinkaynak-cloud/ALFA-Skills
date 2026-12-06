@@ -4,7 +4,7 @@ description: Project map in .alfa/map.md with hash-checked notes (experimental; 
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "experimental; no token saving on Sonnet in two pre-registered rounds, more tokens than plain CLAUDE.md notes in round 2; did not trigger on Haiku (see docs/EVALUATION_MAP.md, docs/EVALUATION_MAP2.md)"
 ---
 

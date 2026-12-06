@@ -40,7 +40,7 @@ def test_all_skills_valid():
     r = run(ROOT / "scripts/validate.py")
     assert r.returncode == 0, r.stdout
     ok = [l for l in r.stdout.splitlines() if l.startswith("OK ")]
-    assert len(ok) == 14, r.stdout
+    assert len(ok) == 18, r.stdout
 
 
 def test_validator_frontmatter_edge_cases(tmp):
@@ -82,11 +82,11 @@ def test_install_and_uninstall_roundtrip(tmp):
     foreign.mkdir(parents=True)
     (foreign / "mine.txt").write_text("user file")
     assert inst.main(["install", "--agent", "both"], home=tmp) == 0
-    assert (tmp / ".agents/skills/alfa-auditor/SKILL.md").exists()
-    assert (tmp / ".claude/skills/alfa-auditor/SKILL.md").exists()
+    assert (tmp / ".agents/skills/alfa-architect/SKILL.md").exists()
+    assert (tmp / ".claude/skills/alfa-architect/SKILL.md").exists()
     assert (foreign / "mine.txt").exists(), "must not overwrite a skill it did not install"
     assert inst.main(["uninstall", "--agent", "both"], home=tmp) == 0
-    assert not (tmp / ".claude/skills/alfa-auditor").exists()
+    assert not (tmp / ".claude/skills/alfa-architect").exists()
     assert (foreign / "mine.txt").exists(), "uninstall must not delete foreign skills"
     assert not (tmp / ".claude/skills/.alfa-skills-manifest.json").exists()
 
@@ -105,28 +105,66 @@ def test_default_install_skips_opt_in_skills(tmp):
     assert inst.main(["uninstall", "--all"], home=tmp) == 2
 
 
-def test_default_install_updates_earlier_opt_in_copies(tmp, capsys):
+def test_default_install_keeps_and_updates_chosen_opt_in_skills(tmp):
     inst = load(ROOT / "scripts/install.py")
     assert inst.main(["install", "--agent", "claude", "--all"], home=tmp) == 0
     stale = tmp / ".claude/skills/alfa-notes/SKILL.md"
     stale.write_text("old copy", encoding="utf-8")
+    assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
+    assert stale.read_text(encoding="utf-8") != "old copy"   # chosen with --all: kept, updated
+
+
+def test_upgrade_from_old_default_drops_unchosen_opt_in_skills(tmp, capsys):
+    inst = load(ROOT / "scripts/install.py")
+    d = tmp / ".claude/skills"
+    # an install made before "chosen" was recorded: the old 12-skill default set
+    old = ["alfa-architect", "alfa-auditor", "alfa-debugger", "alfa-director", "alfa-integrator",
+           "alfa-memory", "alfa-migrator", "alfa-optimizer", "alfa-plain-notes", "alfa-scientist",
+           "alfa-security", "alfa-tester"]
+    assert inst.main(["install", "--agent", "claude", "--skills", ",".join(old)], home=tmp) == 0
+    m = json.loads((d / ".alfa-skills-manifest.json").read_text(encoding="utf-8"))
+    m.pop("chosen")
+    (d / ".alfa-skills-manifest.json").write_text(json.dumps(m), encoding="utf-8")
+    # the user later picked one opt-in skill by name
+    assert inst.main(["install", "--agent", "claude", "--skills", "alfa-security"], home=tmp) == 0
     capsys.readouterr()
     assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
-    assert stale.read_text(encoding="utf-8") != "old copy"
-    assert "alfa-notes" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    left = sorted(p.name for p in d.iterdir() if p.is_dir())
+    assert left == sorted([s for s in inst.available_skills() if s not in inst.OPT_IN] + ["alfa-security"])
+    assert "now opt-in" in out and "alfa-auditor" in out
+
+
+def test_upgrade_from_old_full_install_keeps_map_and_notes(tmp):
+    inst = load(ROOT / "scripts/install.py")
+    d = tmp / ".claude/skills"
+    assert inst.main(["install", "--agent", "claude", "--all"], home=tmp) == 0
+    m = json.loads((d / ".alfa-skills-manifest.json").read_text(encoding="utf-8"))
+    m.pop("chosen")                                   # as written before 0.3.0
+    (d / ".alfa-skills-manifest.json").write_text(json.dumps(m), encoding="utf-8")
+    assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
+    assert (d / "alfa-map/SKILL.md").exists() and (d / "alfa-notes/SKILL.md").exists()
+    assert not (d / "alfa-auditor").exists()
+
+
+def _descriptions():
+    import yaml
+    for p in sorted(SK.glob("*/SKILL.md")):
+        yield p.parent.name, yaml.safe_load(p.read_text(encoding="utf-8").split("---")[1])["description"]
 
 
 def test_description_budget():
     """Descriptions load in every session; keep them short (architect is kept as measured)."""
-    import yaml
-    total = 0
-    for p in sorted(SK.glob("*/SKILL.md")):
-        desc = yaml.safe_load(p.read_text(encoding="utf-8").split("---")[1])["description"]
-        total += len(desc)
-        limit = 500 if p.parent.name == "alfa-architect" else 300
-        assert len(desc) <= limit, (p.parent.name, len(desc))
-        assert desc.isascii(), p.parent.name
-    assert total <= 3600, total
+    inst = load(ROOT / "scripts/install.py")
+    default_total = 0
+    for name, desc in _descriptions():
+        limit = 500 if name == "alfa-architect" else 300
+        assert len(desc) <= limit, (name, len(desc))
+        assert desc.isascii(), name
+        if name not in inst.OPT_IN:
+            default_total += len(desc)
+    # what a default install loads into every session
+    assert default_total <= 2300, default_total
 
 
 def test_uninstall_subset_and_empty_skills_arg(tmp):
@@ -136,7 +174,7 @@ def test_uninstall_subset_and_empty_skills_arg(tmp):
     # uninstalling a name no longer in the repo must not error
     assert inst.main(["uninstall", "--agent", "claude", "--skills", "alfa-memory,alfa-removed-skill"], home=tmp) == 0
     assert not (tmp / ".claude/skills/alfa-memory").exists()
-    assert (tmp / ".claude/skills/alfa-auditor").exists()
+    assert (tmp / ".claude/skills/alfa-architect").exists()
 
 
 def test_manifest_path_traversal_ignored(tmp):

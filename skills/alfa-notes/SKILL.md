@@ -4,7 +4,7 @@ description: Notes in a marked CLAUDE.md block, checked for staleness by script 
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "experimental; no token saving vs control and about 15 % more tokens than plain CLAUDE.md notes on Sonnet (pre-registered, see docs/EVALUATION_NOTES.md)"
 ---
 

@@ -4,7 +4,7 @@ description: Tests claims made from data with hypotheses, confounders, null or p
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 

@@ -4,7 +4,7 @@ description: Measure-first optimisation with a benchmark that proves outputs are
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "experimental (see docs/EVALUATION.md)"
 ---
 

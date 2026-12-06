@@ -4,7 +4,7 @@ description: Migrate a dependency, API, data schema or configuration between exp
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "experimental; see docs/EVALUATION_REPAIR.md"
 ---
 

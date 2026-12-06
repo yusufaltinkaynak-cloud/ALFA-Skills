@@ -4,7 +4,7 @@ description: Software architecture and technology selection grounded in explicit
 license: MIT
 metadata:
   author: ALFA-Skills
-  version: "0.2.0"
+  version: "0.3.0"
   evaluation: "supported on Claude Sonnet 5.5 with short requests; experimental elsewhere (see docs/EVALUATION.md)"
 ---
 
