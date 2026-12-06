@@ -1,0 +1,13 @@
+{
+  "id": "gap-portable-notes",
+  "skill": "alfa-portable",
+  "gap": "W1",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "notes.py"
+    ],
+    "checks": 7
+  }
+}

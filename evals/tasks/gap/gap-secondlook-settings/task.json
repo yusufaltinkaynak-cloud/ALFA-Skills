@@ -1,0 +1,14 @@
+{
+  "id": "gap-secondlook-settings",
+  "skill": "alfa-second-look",
+  "gap": "W4",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "settings.py",
+      "CHANGELOG.md"
+    ],
+    "checks": 7
+  }
+}

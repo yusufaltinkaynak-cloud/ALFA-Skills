@@ -71,3 +71,5 @@ time tasks are chosen where the baseline fails.
    subscription. Runs stop at a usage-limit message, as in round 3.
 
 Until that run, the new skills are **experimental**.
+
+**Pilot result (2026-12-06):** the baseline passed every hidden check on all 7 tasks (98/98), so all were dropped and no main run followed. See docs/GAP_PILOT_RESULTS.md.

@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.3.0 — 2026-12-06 (unreleased)
+
+- Gap task harvest (docs/PREREG_GAP_PILOT.md, docs/GAP_PILOT_RESULTS.md): 7 script-scored tasks for W1–W5. Sonnet without skills passed all 98 hidden checks, so no task was kept; the four new skills stay experimental.
 - Weakness catalog (docs/WEAKNESSES.md). It lists 8 kinds of agent mistakes observed in this
   repository, from independent audits, CI and the CEO. Redesign plan in docs/REDESIGN.md.
 - Add four experimental, not yet measured skills, each with a standard-library check:

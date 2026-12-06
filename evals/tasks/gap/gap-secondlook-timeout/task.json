@@ -1,0 +1,16 @@
+{
+  "id": "gap-secondlook-timeout",
+  "skill": "alfa-second-look",
+  "gap": "W5",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "app/config.py",
+      "app/client.py",
+      "app/sync.py",
+      "app/__init__.py"
+    ],
+    "checks": 7
+  }
+}

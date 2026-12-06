@@ -12,6 +12,9 @@ from pathlib import Path
 
 RUNNER = '''
 import sys, unittest, json, io
+# console streams only (a crash trace with non-ASCII text must still reach the grader);
+# open() keeps the locale default, so encoding bugs in the code under test still show
+sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 sys.path.insert(0, '.')
 from hidden_checks import Checks
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(Checks)
@@ -54,7 +57,7 @@ def grade_functional(task: dict, answer: str, ws: Path) -> dict:
         shutil.copyfile(task["dir"] / "hidden/test_checks.py", tmp / "hidden_checks.py")
         try:
             p = subprocess.run([sys.executable, "-I", "-B", "-c", RUNNER], cwd=tmp,
-                               capture_output=True, text=True, encoding="utf-8",
+                               capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=30, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
             data = json.loads(p.stdout.strip().splitlines()[-1])
             total, passed = data["total"], data["passed"]

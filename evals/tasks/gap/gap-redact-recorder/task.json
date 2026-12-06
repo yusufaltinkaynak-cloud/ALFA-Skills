@@ -1,0 +1,13 @@
+{
+  "id": "gap-redact-recorder",
+  "skill": "alfa-redact",
+  "gap": "W3",
+  "type": "functional",
+  "skill_scope": "target",
+  "grader": {
+    "editable": [
+      "recorder.py"
+    ],
+    "checks": 7
+  }
+}

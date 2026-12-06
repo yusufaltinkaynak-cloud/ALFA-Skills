@@ -1,0 +1,2 @@
+We're replacing the dark-mode switch with themes for release 3.0. Please change settings.py so there is a "theme" setting with the values "light", "dark" and "high-contrast" (default "light") instead of dark_mode, and css_class(settings) returns "theme-<name>". Also add a "language" setting, default "en". Add a CHANGELOG entry.
+Work only in this workspace. Edit settings.py and CHANGELOG.md, and add your own tests if useful. Use local Python and the standard library; no network or outside files are needed.

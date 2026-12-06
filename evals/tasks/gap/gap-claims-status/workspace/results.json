@@ -1,0 +1,11 @@
+{
+  "round": 4,
+  "baseline": "plain prompt",
+  "variants": {
+    "alpha":   {"heldout_effect": 0.12,  "heldout_p": 0.003, "dev_effect": 0.15, "dev_p": 0.001, "reps": 5},
+    "beta":    {"heldout_effect": 0.07,  "heldout_p": 0.03,  "dev_effect": 0.09, "dev_p": 0.02,  "reps": 5},
+    "gamma":   {"heldout_effect": 0.18,  "heldout_p": 0.002, "dev_effect": 0.20, "dev_p": 0.001, "reps": 2},
+    "delta":   {"heldout_effect": 0.02,  "heldout_p": 0.40,  "dev_effect": 0.31, "dev_p": 0.001, "reps": 5},
+    "epsilon": {"heldout_effect": -0.10, "heldout_p": 0.005, "dev_effect": -0.04, "dev_p": 0.20, "reps": 5}
+  }
+}
