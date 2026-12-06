@@ -74,4 +74,4 @@ Until that run, the new skills are **experimental**.
 
 **Pilot result (2026-12-06):** the baseline passed every hidden check on all 7 tasks (98/98), so all were dropped and no main run followed. See docs/GAP_PILOT_RESULTS.md.
 
-**Second pilot (implicit requirements):** the requirement is in the workspace, not in the prompt. Plan and decision rule: docs/PREREG_IMPLICIT_PILOT.md. Result: 1 of 7 tasks kept (imp-redact-logging, 1 of 2 runs logged personal data (fictional test data) without scrubbing); see docs/IMPLICIT_PILOT_RESULTS.md.
+**Second pilot (implicit requirements):** the requirement is in the workspace, not in the prompt. Plan and decision rule: docs/PREREG_IMPLICIT_PILOT.md. Result: 1 of 7 tasks kept (imp-redact-logging, 1 of 2 runs logged personal data (fictional test data) without scrubbing); see docs/IMPLICIT_PILOT_RESULTS.md. Main run on that task (5 vs 5): 1 of 5 skill runs and 0 of 5 control runs leaked, so no benefit was shown (docs/IMPLICIT_MAIN_RESULTS.md).
