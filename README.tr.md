@@ -1,6 +1,6 @@
 # ALFA-Skills (Türkçe özet)
 
-Yapay zekâ ajanları için on sekiz mühendislik ve araştırma skill'i. Her biri,
+Yapay zekâ ajanları için on dokuz mühendislik ve araştırma skill'i. Her biri,
 aynı görevin skill'li ve skill'siz yapıldığı kontrollü deneylerle ölçülür.
 
 Skill'ler açık [Agent Skills](https://agentskills.io) standardındadır; aynı
@@ -63,6 +63,10 @@ Lisans: MIT.
 çalışmasını, `alfa-claims` raporların kanıttan fazlasını iddia etmemesini, `alfa-redact` kişisel
 bilginin commit'lere ve kayıtlara sızmamasını sağlar. `alfa-second-look` ise iş bitince bağımsız
 bir ajana inceletir. Ölçüm planı: [docs/REDESIGN.md](docs/REDESIGN.md).
+
+**`alfa-ultimate` (isteğe bağlı, henüz ölçülmedi):** Uçtan uca çalışma disiplini: önce projenin kurallarını
+okur, yazılmamış gereksinimleri bulur, bitti demeden her iddiayı doğrular. Ölçüm planı:
+[docs/PREREG_ULTIMATE.md](docs/PREREG_ULTIMATE.md).
 - Yalnız kullandığınız skill'leri kurun (`--skills`) ve projede bir kez `alfa-plain-notes`
   çalıştırın. Kurulumdan sonra bu skill'i kaldırabilirsiniz; notlar çalışmaya devam eder.
 

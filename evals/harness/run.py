@@ -21,10 +21,12 @@ import hashlib
 import concurrent.futures as cf
 import datetime as dt
 import json
+import os
 import re
 import random
 import shutil
 import subprocess
+import tempfile
 import sys
 import time
 import uuid
@@ -44,7 +46,9 @@ def skills_fingerprint() -> str:
 def repo_commit() -> str:
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+        # Only code that shapes a run counts; results written by earlier runs must not mark it dirty.
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "skills", "evals", "scripts"],
+                               cwd=REPO, capture_output=True, text=True).stdout.strip()
         return sha + ("+dirty" if dirty else "") if sha else "unknown"
     except OSError:
         return "unknown"
@@ -84,7 +88,7 @@ def claude_exe() -> str:
 CLAUDE_TOOLS = "Read,Grep,Glob,Edit,Write,Skill,Bash"
 # shell commands that write files (heredocs, redirects, in-place edits, inline python)
 BASH_WRITE = re.compile(r"<<|(?<![0-9&])>{1,2}\s*[^&\s]|\bsed\s+-i|\btee\b|\bpython3?\s+-(?:\s|$)|write_text\(|\bmv\b|\bcp\b")
-SKILL_DIR = {"claude": ".claude/skills", "codex": ".agents/skills"}
+SKILL_DIR = {"claude": ".claude/skills", "codex": ".agents/skills", "antigravity": ".agents/skills"}
 
 
 def capture(cmd, prompt: str, ws: Path, timeout: int):
@@ -106,7 +110,9 @@ def capture(cmd, prompt: str, ws: Path, timeout: int):
         return out, (err or "") + "\ntimeout", True
 
 
-def prepare_workspace(task: dict, agent: str, arm: str, path: Path) -> None:
+def prepare_workspace(task: dict, agent: str, arm: str, path: Path, only: str | None = None) -> None:
+    if only and not (SKILLS / only / "SKILL.md").is_file():
+        raise ValueError(f"--skill {only}: no such skill in {SKILLS.name}/")
     if path.exists():
         shutil.rmtree(path)
     src = task["dir"] / "workspace"
@@ -118,7 +124,9 @@ def prepare_workspace(task: dict, agent: str, arm: str, path: Path) -> None:
         dest = path / SKILL_DIR[agent]
         for s in sorted(SKILLS.iterdir()):
             if (s / "SKILL.md").exists():
-                if task.get("skill_scope") == "target" and s.name != task["skill"]:
+                if only and s.name != only:
+                    continue
+                if not only and task.get("skill_scope") == "target" and s.name != task["skill"]:
                     continue
                 shutil.copytree(s, dest / s.name, ignore=shutil.ignore_patterns("__pycache__"))
 
@@ -232,24 +240,151 @@ def run_codex(prompt: str, ws: Path, model: str | None, timeout: int) -> dict:
     return rec
 
 
-def one_run(task, agent, arm, rep, model, codex_model, timeout, run_id, dry, provenance=None):
+def agy_exe() -> str:
+    """Antigravity CLI: $ALFA_AGY, else agy on PATH, else the copy the AI-holding dispatcher installed."""
+    import os
+    for c in (os.environ.get("ALFA_AGY"), shutil.which("agy"),
+              str(Path(os.environ.get("LOCALAPPDATA", "")) / "AIHoldingDispatch/providers/antigravity/agy.exe")):
+        if c and Path(c).is_file():
+            return c
+    raise FileNotFoundError("Antigravity CLI (agy) not found; set ALFA_AGY")
+
+
+AGY_WRITE_TOOLS = {"write_file", "write_to_file", "replace_file_content", "multi_replace_file_content", "edit_file"}
+
+
+# agy's own permission modes do not confine the agent: in the default mode every command
+# auto-runs and files outside the workspace are readable, and "strict" ignores allow-rules.
+# Deny-rules are enforced and win over allow-rules (live probes, docs/PREREG_ULTIMATE.md),
+# so the harness denies every command that does not start with "python " and every path
+# next to the workspace's ancestors (other home folders, other runs, sibling workspaces).
+AGY_DENY_NON_PYTHON = ("command(regex:([^p].*|p([^y].*)?|py([^t].*)?|pyt([^h].*)?|pyth([^o].*)?"
+                       "|pytho([^n].*)?|python[^ ].*))")
+
+
+def agy_denied_paths(ws: Path) -> list:
+    """Every sibling of every ancestor of ws, from the home folder (or the drive) down."""
+    ws = Path(ws).resolve()
+    home = Path.home().resolve()
+    top = home if home in ws.parents else Path(ws.anchor)
+    out, cur = [], top
+    for part in ws.relative_to(top).parts:
+        try:
+            out += sorted(str(p) for p in cur.iterdir() if p.name != part)
+        except OSError:
+            pass
+        cur = cur / part
+    return out
+
+
+def agy_settings(ws: Path) -> str:
+    """Session-only settings, same in both arms: no paid credits; no web, no MCP; commands
+    only python; no file tool outside the workspace's own line of folders."""
+    ws = Path(ws).resolve()
+    deny = [AGY_DENY_NON_PYTHON, "read_url(*)", "execute_url(*)", "mcp(*)"]
+    for p in agy_denied_paths(ws):
+        deny += [f"read_file({p})", f"write_file({p})"]
+    return json.dumps({"useG1Credits": False, "allowNonWorkspaceAccess": False,
+                       "permissions": {"allow": [f"read_file({ws})", f"write_file({ws})",
+                                                 "command(regex:python( .*)?)"],
+                                       "deny": deny}})
+
+
+def outside_paths(blob: str, ws: Path) -> bool:
+    """True if a tool call names a path under the runs folder that is not this workspace."""
+    low = blob.replace("\\\\", "/").replace("\\", "/").lower()
+    root = RUN_ROOT.resolve().as_posix().lower()
+    me = Path(ws).resolve().as_posix().lower()
+    i = low.find(root)
+    while i >= 0:
+        if not low.startswith(me, i):
+            return True
+        i = low.find(root, i + 1)
+    return False
+
+
+def run_antigravity(prompt: str, ws: Path, model: str, timeout: int) -> dict:
+    # print mode is stateless (no --continue/--conversation); --sandbox restricts commands.
+    # The deny list grows with the number of runs, so it goes in a file, not on the command line.
+    fd, settings = tempfile.mkstemp(suffix=".json", prefix="agy-settings-")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(agy_settings(ws))
+    cmd = [agy_exe(), "--model", model, "--output-format", "stream-json", "--sandbox",
+           "--print-timeout", f"{timeout}s", "--settings", settings, "-p", prompt]
+    t0 = time.time()
+    try:
+        out, err, timed_out = capture(cmd, "", ws, timeout + 60)
+    finally:
+        os.unlink(settings)
+    rec = {"wall_s": round(time.time() - t0, 1), "timed_out": timed_out, "skills_used": [], "tool_calls": 0}
+    reads, final, model_seen = 0, {}, None
+    for line in out.splitlines():
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("event") == "init":
+            model_seen = (ev.get("init") or {}).get("model")
+        su = ev.get("step_update") or {}
+        if su.get("step_type") == "tool" and su.get("state") in ("DONE", "ERROR"):
+            rec["tool_calls"] += 1
+            name = su.get("tool_name", "")
+            blob = json.dumps(su.get("tool_info", {}).get("parameters", {}))
+            cmdline = str(su.get("tool_info", {}).get("parameters", {}).get("CommandLine", ""))
+            if name in AGY_WRITE_TOOLS or (cmdline and BASH_WRITE.search(cmdline)):
+                rec.setdefault("reads_before_edit", reads)
+            elif name.startswith(("read", "view", "list", "grep", "find", "search")):
+                reads += 1
+            low = blob.replace("\\\\", "/").replace("\\", "/").lower()
+            if "skills/alfa-" in low:
+                rec["skills_used"].append(name + ":" + clip(blob))
+            if outside_paths(blob, ws):
+                rec["outside_access"] = rec.get("outside_access", 0) + 1
+        if ev.get("event") == "result":
+            final = ev.get("result") or {}
+    u = final.get("usage") or {}
+    rec.update({
+        "answer": final.get("response", ""),
+        "is_error": final.get("status") != "SUCCESS" or timed_out or not final,
+        "cost_usd": None,
+        "input_tokens": u.get("input_tokens", 0),
+        "output_tokens": u.get("output_tokens", 0),  # as reported; whether it includes thinking is not documented
+        "thinking_tokens": u.get("thinking_tokens", 0),
+        "cache_read_tokens": u.get("cache_read_tokens", 0),
+        "num_turns": final.get("num_turns"),
+        "models_reported": [model_seen] if model_seen else [],
+        "permission_denials": final.get("denied_actions", []),
+        "stderr_tail": (err or "")[-500:],
+    })
+    return rec
+
+
+def one_run(task, agent, arm, rep, model, codex_model, timeout, run_id, dry, provenance=None, only=None, agy_model=None,
+            ws=None):
     # Arm-neutral directory name: the path is visible to the agent and may be quoted in
     # its answer, so it must not contain the arm label (blind grading).
-    ws = RUN_ROOT / run_id / uuid.uuid4().hex[:12]
-    prepare_workspace(task, agent, arm, ws)
+    ws = ws or RUN_ROOT / run_id / uuid.uuid4().hex[:12]
+    prepare_workspace(task, agent, arm, ws, only)
     base = {"run_id": run_id, "task": task["id"], "skill": task["skill"], "type": task["type"],
             "agent": agent, "arm": arm, "rep": rep, "workspace": str(ws),  # absolute here; the home directory is replaced by ~ when written
-            "model": model if agent == "claude" else (codex_model or "default"),
+            "model": {"claude": model, "antigravity": agy_model}.get(agent) or codex_model or "default",
             "started": dt.datetime.now(dt.timezone.utc).isoformat(), **(provenance or {})}
     if task.get("skill_scope"):
         base["skill_scope"] = task["skill_scope"]
+    if only:
+        base["skill_installed"] = only if arm == "skill" else None
     task_hash = hashlib.sha256()
     for f in sorted(p for p in task["dir"].rglob("*") if p.is_file() and "__pycache__" not in p.parts):
         task_hash.update(f.relative_to(task["dir"]).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
     base["task_sha256"] = task_hash.hexdigest()
     if dry:
         return {**base, "dry_run": True}
-    rec = run_claude(task["prompt"], ws, model, timeout) if agent == "claude" else run_codex(task["prompt"], ws, codex_model, timeout)
+    if agent == "claude":
+        rec = run_claude(task["prompt"], ws, model, timeout)
+    elif agent == "antigravity":
+        rec = run_antigravity(task["prompt"], ws, agy_model, timeout)
+    else:
+        rec = run_codex(task["prompt"], ws, codex_model, timeout)
     if task["type"] == "functional":
         rec["submission"] = {rel: (ws / rel).read_text(encoding="utf-8", errors="replace")
                              for rel in task["grader"]["editable"] if (ws / rel).is_file()}
@@ -265,25 +400,36 @@ def main() -> int:
     ap.add_argument("--tasks", help="comma-separated task ids")
     ap.add_argument("--model", default="claude-sonnet-5-5")
     ap.add_argument("--codex-model")
+    ap.add_argument("--agy-model", default="gemini-4-neon-high", help="model for --agents antigravity")
+    ap.add_argument("--skill", help="install only this skill in the skill arm, for every task (e.g. alfa-ultimate)")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--seed", type=int, default=23, help="randomize job order reproducibly")
     a = ap.parse_args()
+    if a.skill and not (SKILLS / a.skill / "SKILL.md").is_file():
+        ap.error(f"--skill {a.skill}: no such skill")
 
     tasks = list_tasks(a.split, a.tasks.split(",") if a.tasks else None)
     run_id = dt.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]
     jobs = [(t, ag, arm, r) for r in range(1, a.reps + 1) for t in tasks
             for ag in a.agents.split(",") for arm in a.arms.split(",")]
     random.Random(a.seed).shuffle(jobs)
-    provenance = {"repo_commit": repo_commit(), "skills_sha256": skills_fingerprint(),
+    provenance = {"repo_commit": repo_commit(), "skills_sha256": skills_fingerprint(), "skill_override": a.skill,
                   "order_seed": a.seed, "timeout_s": a.timeout, "workers": a.workers}
     out = RESULTS / "raw" / a.split / f"{run_id}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     print(f"{len(jobs)} runs -> {out}  {provenance}")
+    # Every workspace folder exists before any run starts, so agy's deny list (built from the
+    # folders present at launch) covers the other workspaces of this run, even in parallel.
+    spaces = [RUN_ROOT / run_id / uuid.uuid4().hex[:12] for _ in jobs]
+    if not a.dry_run:
+        for ws in spaces:
+            ws.mkdir(parents=True)
     with cf.ThreadPoolExecutor(a.workers) as ex, out.open("a", encoding="utf-8") as fh:
-        futs = {ex.submit(one_run, t, ag, arm, r, a.model, a.codex_model, a.timeout, run_id, a.dry_run, provenance): (t["id"], ag, arm, r)
-                for t, ag, arm, r in jobs}
+        futs = {ex.submit(one_run, t, ag, arm, r, a.model, a.codex_model, a.timeout, run_id, a.dry_run, provenance,
+                          a.skill, a.agy_model, ws): (t["id"], ag, arm, r)
+                for (t, ag, arm, r), ws in zip(jobs, spaces)}
         for f in cf.as_completed(futs):
             key = futs[f]
             try:

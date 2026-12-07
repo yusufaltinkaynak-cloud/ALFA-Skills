@@ -1,6 +1,6 @@
 # ALFA-Skills
 
-Eighteen engineering and research skills for AI agents, with controlled
+Nineteen engineering and research skills for AI agents, with controlled
 with-skill vs without-skill evaluations and explicit experimental status.
 
 Skills follow the open [Agent Skills](https://agentskills.io) standard, so the
@@ -27,8 +27,9 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-claims` (new) | Reports and PR texts that claim no more than their evidence | `claimcheck.py` |
 | `alfa-redact` (new) | No home paths, e-mail addresses or names in commits, records or published files | `leakscan.py` |
 | `alfa-second-look` (new) | Independent review before done, with three standing questions authors miss | reviewer brief |
+| `alfa-ultimate` (opt-in, new, not yet measured) | End-to-end discipline: read the project's rules first, find unstated requirements, verify before done | `scan.py` |
 
-The four new skills each target a gap observed in this repository ([docs/WEAKNESSES.md](docs/WEAKNESSES.md));
+The four new skills before alfa-ultimate each target a gap observed in this repository ([docs/WEAKNESSES.md](docs/WEAKNESSES.md));
 none has been measured yet ([docs/REDESIGN.md](docs/REDESIGN.md)). The default set is the skills with a
 measured benefit plus those that target a catalogued gap. Skills marked opt-in showed no
 lasting measured benefit or cost more tokens; `install.py` installs them only with `--all` or
@@ -135,7 +136,7 @@ Where skills go:
 
 Claude Code users can also add the repo as a plugin marketplace:
 `/plugin marketplace add yusufaltinkaynak-cloud/ALFA-Skills`, then `/plugin install alfa-skills`.
-The plugin installs all eighteen skills, including the opt-in ones.
+The plugin installs all nineteen skills, including the opt-in ones.
 
 **Keeping token use down.** Every installed skill's description is loaded in every session,
 and runs that used skills cost more tokens (about 40 % more on Sonnet in round 2). So:

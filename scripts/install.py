@@ -34,7 +34,8 @@ AGENT_DIRS = {"claude": ".claude", "codex": ".agents"}
 # Installed only when named or with --all: map and notes cost more tokens than plain notes;
 # the others showed no lasting measured benefit (docs/REDESIGN.md, "Default set rule").
 OPT_IN = {"alfa-map", "alfa-notes", "alfa-auditor", "alfa-security", "alfa-scientist", "alfa-memory",
-          "alfa-director", "alfa-integrator", "alfa-migrator", "alfa-debugger", "alfa-optimizer"}
+          "alfa-director", "alfa-integrator", "alfa-migrator", "alfa-debugger", "alfa-optimizer",
+          "alfa-ultimate"}
 SAFE_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
