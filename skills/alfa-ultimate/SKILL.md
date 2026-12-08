@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.3.0"
-  evaluation: "experimental, not yet measured; built from the incidents in docs/WEAKNESSES.md and the misses read by hand in docs/IMPLICIT_PILOT_RESULTS.md and docs/IMPLICIT_MAIN_RESULTS.md"
+  evaluation: "experimental; measured on Gemini (docs/ULTIMATE_RESULTS.md), benefit not shown (ceiling on primary tasks, secondary p = 0.25); built from the incidents in docs/WEAKNESSES.md and the misses read by hand in docs/IMPLICIT_PILOT_RESULTS.md and docs/IMPLICIT_MAIN_RESULTS.md"
 ---
 
 # ALFA Ultimate

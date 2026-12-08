@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ALFA-Skills
   version: "0.3.0"
-  evaluation: "experimental, not yet measured; built from observed incidents W3 in docs/WEAKNESSES.md"
+  evaluation: "experimental; measured once on one task (docs/IMPLICIT_MAIN_RESULTS.md), benefit not shown; built from observed incidents W3 in docs/WEAKNESSES.md"
 ---
 
 # ALFA Redact

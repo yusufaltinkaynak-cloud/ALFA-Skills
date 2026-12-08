@@ -58,15 +58,17 @@ Lisans: MIT.
   çıkan diğerleri yalnız `--all` ya da
   `--skills` ile kurulur.
 
-**Dört yeni skill (henüz ölçülmedi):** Her biri bu depoda gözlenen gerçek bir zaafı hedefliyor
+**Dört yeni skill (üçü henüz ölçülmedi; alfa-redact bir kez ölçüldü, fayda gösterilmedi):** Her biri bu depoda gözlenen gerçek bir zaafı hedefliyor
 ([docs/WEAKNESSES.md](docs/WEAKNESSES.md)). `alfa-portable` kodun Windows, macOS ve Linux'ta
 çalışmasını, `alfa-claims` raporların kanıttan fazlasını iddia etmemesini, `alfa-redact` kişisel
-bilginin commit'lere ve kayıtlara sızmamasını sağlar. `alfa-second-look` ise iş bitince bağımsız
+bilginin commit'lere ve kayıtlara sızmasını önlemeyi hedefler; bunu garanti etmez. Tek görevle yapılan
+ölçümde fayda görülmedi: skill'li 5 denemenin 1'i kişisel bilgi sızdırdı, skill'siz 5 denemenin hiçbiri sızdırmadı
+([docs/IMPLICIT_MAIN_RESULTS.md](docs/IMPLICIT_MAIN_RESULTS.md)). `alfa-second-look` ise iş bitince bağımsız
 bir ajana inceletir. Ölçüm planı: [docs/REDESIGN.md](docs/REDESIGN.md).
 
-**`alfa-ultimate` (isteğe bağlı, henüz ölçülmedi):** Uçtan uca çalışma disiplini: önce projenin kurallarını
-okur, yazılmamış gereksinimleri bulur, bitti demeden her iddiayı doğrular. Ölçüm planı:
-[docs/PREREG_ULTIMATE.md](docs/PREREG_ULTIMATE.md).
+**`alfa-ultimate` (isteğe bağlı, ölçüldü, fayda gösterilmedi):** Uçtan uca çalışma disiplini: önce projenin kurallarını
+okur, yazılmamış gereksinimleri bulur, bitti demeden her iddiayı doğrular. Gemini'de ölçüldü, fayda gösterilemedi: ana onarım görevlerinde Gemini skill'siz de tam puan aldı;
+tüm görevlerdeki ikincil test de anlamlı çıkmadı (p = 0,25; [docs/ULTIMATE_RESULTS.md](docs/ULTIMATE_RESULTS.md); plan: [docs/PREREG_ULTIMATE.md](docs/PREREG_ULTIMATE.md)).
 - Yalnız kullandığınız skill'leri kurun (`--skills`) ve projede bir kez `alfa-plain-notes`
   çalıştırın. Kurulumdan sonra bu skill'i kaldırabilirsiniz; notlar çalışmaya devam eder.
 
