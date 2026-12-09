@@ -79,3 +79,9 @@ hiçbiri sızdırmadı ([docs/IMPLICIT_MAIN_RESULTS.md](docs/IMPLICIT_MAIN_RESUL
 görevin tamamını çözdü. Sonnet skill'leri yükledi ve ortalama %10,4 fazla token
 kullandı; Haiku hiç yüklemedi. Ek başarı artışı gösterilmedi. Codex, yerel dosya
 araçlarının ön kontrolde çalışmaması nedeniyle puanlanmadı.
+
+## Yazar
+
+ALFA-Skills, Yusuf Can ALTINKAYNAK'ın projesidir: fikir, tasarım, araştırma soruları ve
+bütün kararlar ona aittir. Kod, ölçümler ve belgeler, onun talimatlarıyla çalışan ve onun
+denetiminden geçen bir yapay zekâ kod asistanıyla (Claude Code) uygulanmıştır.

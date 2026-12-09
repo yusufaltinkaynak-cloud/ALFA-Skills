@@ -1,10 +1,9 @@
 # Commit map
 
-History was rewritten once before the repository was made public, to replace the author and
+History was rewritten when the repository was published, to replace the author and
 committer e-mail addresses and to drop the co-author lines that credited the AI coding assistant
 (the project is by its owner; the assistant only implemented it, see README). File contents are
-unchanged. Rewriting a commit
-removes its signature, so the 28 commits that GitHub had signed when merging (shown as
+unchanged. Rewriting a commit removes its signature, so the 28 commits that GitHub had signed when merging (shown as
 "Verified") are no longer signed. Reports and result records (`repo_commit`) cite the old commit
 ids; this table gives the matching id in this repository.
 

@@ -171,6 +171,12 @@ See [CHANGELOG.md](CHANGELOG.md).
 Role-based skill collections already exist; see [docs/PRIOR_ART.md](docs/PRIOR_ART.md)
 for what we found and exactly what we claim.
 
+## Author
+
+ALFA-Skills is a project by Yusuf Can ALTINKAYNAK: the idea, design, research questions
+and every decision are the author's. The code, evaluations and documents were implemented with an
+AI coding assistant (Claude Code), following the author's instructions and checked by the author.
+
 ## License
 
 MIT
