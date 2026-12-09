@@ -113,6 +113,11 @@ def capture(cmd, prompt: str, ws: Path, timeout: int):
 def prepare_workspace(task: dict, agent: str, arm: str, path: Path, only: str | None = None) -> None:
     if only and not (SKILLS / only / "SKILL.md").is_file():
         raise ValueError(f"--skill {only}: no such skill in {SKILLS.name}/")
+    if (arm == "skill" and not only and task.get("skill_scope") == "target"
+            and not (SKILLS / task["skill"] / "SKILL.md").is_file()):
+        # The skill this task measures was removed; a skill arm without it would be a second control.
+        raise ValueError(f"{task['id']}: target skill {task['skill']} is not in {SKILLS.name}/ "
+                         "(removed; check out an older commit to re-run this task)")
     if path.exists():
         shutil.rmtree(path)
     src = task["dir"] / "workspace"

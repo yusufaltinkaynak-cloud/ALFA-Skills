@@ -1,6 +1,6 @@
 # ALFA-Skills (Türkçe özet)
 
-Yapay zekâ ajanları için on sekiz mühendislik ve araştırma skill'i. Her biri,
+Yapay zekâ ajanları için on beş mühendislik ve araştırma skill'i. Her biri,
 aynı görevin skill'li ve skill'siz yapıldığı kontrollü deneylerle ölçülür.
 
 Skill'ler açık [Agent Skills](https://agentskills.io) standardındadır; aynı
@@ -9,13 +9,13 @@ klasörler Claude Code, OpenAI Codex ve uyumlu diğer ajanlarda çalışır.
 | Skill | Ne yaptırır |
 |-------|-------------|
 | `alfa-architect` | Kısıtlardan başlayan mimari ve teknoloji seçimi, karar kaydı (ADR) |
-| `alfa-scientist` | Hipotez, karıştırıcı değişken kontrolü, rastgele karıştırma testi, dürüst hüküm |
-| `alfa-auditor` | Kanıtlı, bağımsız hata denetimi |
-| `alfa-security` | Tehdit modeli, girdi-tehlikeli çağrı izleme, yetki kontrolü |
-| `alfa-tester` | Şartnameden test tasarımı, mutasyon testiyle güç ölçümü |
-| `alfa-optimizer` | Önce ölç, sonra hızlandır; çıktının değişmediğini doğrula |
-| `alfa-memory` | Kararları depoda kayıt altına alma (öneri ≠ karar) |
-| `alfa-director` | Çok ajanlı iş planı: bağımlılıklar, dosya başına tek yazar, bağımsız doğrulama |
+| `alfa-scientist` (isteğe bağlı) | Hipotez, karıştırıcı değişken kontrolü, rastgele karıştırma testi, dürüst hüküm |
+| `alfa-auditor` (isteğe bağlı) | Kanıtlı, bağımsız hata denetimi |
+| `alfa-security` (isteğe bağlı) | Tehdit modeli, girdi-tehlikeli çağrı izleme, yetki kontrolü |
+| `alfa-tester` (isteğe bağlı) | Şartnameden test tasarımı, mutasyon testiyle güç ölçümü |
+| `alfa-optimizer` (isteğe bağlı) | Önce ölç, sonra hızlandır; çıktının değişmediğini doğrula |
+| `alfa-memory` (isteğe bağlı) | Kararları depoda kayıt altına alma (öneri ≠ karar) |
+| `alfa-director` (isteğe bağlı) | Çok ajanlı iş planı: bağımlılıklar, dosya başına tek yazar, bağımsız doğrulama |
 
 **İlk sekiz skill — ölçüm sonucu (2. tur, kısa istekler):** Kullanıcı ayrıntılı tarif yerine kısa bir istek yazdığında skill'ler Claude Sonnet 5.5'te puanı yükseltti (birleşik +0.037, p = 0.0035, önceden kayıtlı) ve sonuçları daha istikrarlı yaptı. Kazancın çoğu `alfa-architect`'ten geliyor (+0.20, düzeltmeden sonra da anlamlı); bu skill artık "Sonnet'te kısa istekle destekleniyor" olarak işaretli. Haiku'da anlamlı etki yok; Haiku denemelerin yalnız yarısında skill'i yükledi. Diğer yedi skill deneysel kalıyor. Skill'ler yaklaşık %40 fazla token harcıyor.
 
@@ -42,9 +42,9 @@ Lisans: MIT.
 - `alfa-integrator`: bileşenler arası veri ve davranış uyumu.
 - `alfa-migrator`: veri ve davranışı koruyan sürüm geçişleri.
 
-**`alfa-map` (deneysel, iki kez ölçüldü, tasarruf bulunmadı):** Projeyle ilgili kısa ve doğrulanmış notları depoda (`.alfa/map.md`) tutar; sonraki oturumlar projeyi baştan taramaz. Her not dayandığı dosyalara içerik özetiyle (hash) bağlıdır; dosya değişince not "bayat" olarak işaretlenir. Harita her seferinde not not güncellenir, baştan yazılmaz. Önceki bir çalışmada LLM'in ürettiği bağlam dosyaları ajanların başarısını artırmadı, maliyeti ise %20'den fazla yükseltti ([Gloaguen ve ark., 2026](https://arxiv.org/abs/2602.11988)); bu yüzden harita özet içermez. Önceden kayıtlı ölçümün sonucu ([docs/EVALUATION_MAP.md](docs/EVALUATION_MAP.md)): Sonnet'te 3 oturumluk dizilerde harita **token'ı ve maliyeti azaltmadı**. Token %7 arttı (anlamlı değil), kalite aynı kaldı. Ama ajanın davranışını değiştirdi: yaklaşık %30 daha az tur attı ve ilk düzenlemeden önce çok daha az arama yaptı (keşif amaçlı bulgu; daha az tur 2. turda doğrulanmadı). Haiku skill'i hiç açmadı; yine de skill'in kurulu olduğu kolda yaklaşık %25 fazla token harcandı (küçük ikincil ölçüm, nedeni belirsiz). Daha büyük projelerde 5 oturumluk dizilerle yapılan, önceden kayıtlı ikinci tur ([docs/EVALUATION_MAP2.md](docs/EVALUATION_MAP2.md)) yine **token tasarrufu bulmadı** (×1,07, anlamlı değil). Üstelik harita, aynı not tutma rehberini içeren düz bir `CLAUDE.md`'ye göre yaklaşık %21 fazla token harcadı (Holm p = 0,009). Kalite aynı kaldı. 30 dizinin 11'i kullanım limiti yüzünden kaybedildi, örneklem küçük.
+**`alfa-map` (kaldırıldı; iki kez ölçüldü, tasarruf bulunmadı):** Projeyle ilgili kısa ve doğrulanmış notları depoda (`.alfa/map.md`) tutar; sonraki oturumlar projeyi baştan taramaz. Her not dayandığı dosyalara içerik özetiyle (hash) bağlıdır; dosya değişince not "bayat" olarak işaretlenir. Harita her seferinde not not güncellenir, baştan yazılmaz. Önceki bir çalışmada LLM'in ürettiği bağlam dosyaları ajanların başarısını artırmadı, maliyeti ise %20'den fazla yükseltti ([Gloaguen ve ark., 2026](https://arxiv.org/abs/2602.11988)); bu yüzden harita özet içermez. Önceden kayıtlı ölçümün sonucu ([docs/EVALUATION_MAP.md](docs/EVALUATION_MAP.md)): Sonnet'te 3 oturumluk dizilerde harita **token'ı ve maliyeti azaltmadı**. Token %7 arttı (anlamlı değil), kalite aynı kaldı. Ama ajanın davranışını değiştirdi: yaklaşık %30 daha az tur attı ve ilk düzenlemeden önce çok daha az arama yaptı (keşif amaçlı bulgu; daha az tur 2. turda doğrulanmadı). Haiku skill'i hiç açmadı; yine de skill'in kurulu olduğu kolda yaklaşık %25 fazla token harcandı (küçük ikincil ölçüm, nedeni belirsiz). Daha büyük projelerde 5 oturumluk dizilerle yapılan, önceden kayıtlı ikinci tur ([docs/EVALUATION_MAP2.md](docs/EVALUATION_MAP2.md)) yine **token tasarrufu bulmadı** (×1,07, anlamlı değil). Üstelik harita, aynı not tutma rehberini içeren düz bir `CLAUDE.md`'ye göre yaklaşık %21 fazla token harcadı (Holm p = 0,009). Kalite aynı kaldı. 30 dizinin 11'i kullanım limiti yüzünden kaybedildi, örneklem küçük.
 
-**`alfa-notes` (deneysel, bir kez ölçüldü, tasarruf bulunmadı):** alfa-map sonuçlarından çıkan hafif tasarım. Notlar `CLAUDE.md` içindeki işaretli bir blokta durur; Claude Code kancası dosya özetini ekler ve bir notu yalnız dayandığı dosya değiştiğinde bildirir; betik hiç model çağırmaz. Önceden kayıtlı ölçümde ([docs/EVALUATION_NOTES.md](docs/EVALUATION_NOTES.md), 150 oturum, Sonnet) not tutmayan kola göre **token tasarrufu sağlamadı** (×0,96, anlamlı değil) ve düz notlardan yaklaşık %15 fazla token harcadı (Holm p = 0,003). Kalite aynı.
+**`alfa-notes` (kaldırıldı; bir kez ölçüldü, tasarruf bulunmadı):** alfa-map sonuçlarından çıkan hafif tasarım. Notlar `CLAUDE.md` içindeki işaretli bir blokta durur; Claude Code kancası dosya özetini ekler ve bir notu yalnız dayandığı dosya değiştiğinde bildirir; betik hiç model çağırmaz. Önceden kayıtlı ölçümde ([docs/EVALUATION_NOTES.md](docs/EVALUATION_NOTES.md), 150 oturum, Sonnet) not tutmayan kola göre **token tasarrufu sağlamadı** (×0,96, anlamlı değil) ve düz notlardan yaklaşık %15 fazla token harcadı (Holm p = 0,003). Kalite aynı.
 
 **Asıl tasarruf sağlayan: düz notlar.** `CLAUDE.md`'de ajandan not tutmasını isteyen, neyin not edilmeye değer olduğunu anlatan kısa bir bölüm, sonraki oturumlarda not tutmayan kola göre yaklaşık %17 daha az token harcattı (önceden kayıtlı tekrar ölçüm, p = 0,0005; ilk kez 2. turda görülmüştü). 2. ve 3. turda bunun üstüne eklenen araçlar (alfa-map, alfa-notes) düz notlardan anlamlı ölçüde fazla token harcattı; nedeni ölçülmedi.
 
@@ -52,19 +52,20 @@ Lisans: MIT.
 - Her kurulu skill'in açıklaması her oturumda bağlama yüklenir. Bu yüzden açıklamalar
   yaklaşık yarıya indirildi (ölçülen `alfa-architect` hariç).
 - On skill'e "okumayı ve raporu göreve göre ölçekle, temel kontrolleri atlama" kuralı eklendi.
-- `install.py` artık varsayılan olarak yedi skill kuruyor: architect, plain-notes, tester ve
-  dört yeni skill. Eski bir kurulumun üstüne yeniden `install` çalıştırılırsa, adıyla
+- `install.py` artık varsayılan olarak beş skill kuruyor: architect, plain-notes ve
+  üç yeni skill (portable, claims, second-look). Eski bir kurulumun üstüne yeniden `install` çalıştırılırsa, adıyla
   seçilmemiş isteğe bağlı skill'ler kaldırılır. Faydası ölçümde kalıcı görülmeyen ya da pahalı
   çıkan diğerleri yalnız `--all` ya da
   `--skills` ile kurulur.
 
-**Dört yeni skill (üçü henüz ölçülmedi; alfa-redact bir kez ölçüldü, fayda gösterilmedi):** Her biri bu depoda gözlenen gerçek bir zaafı hedefliyor
+**Üç yeni skill (henüz ölçülmedi):** Her biri bu depoda gözlenen gerçek bir zaafı hedefliyor
 ([docs/WEAKNESSES.md](docs/WEAKNESSES.md)). `alfa-portable` kodun Windows, macOS ve Linux'ta
-çalışmasını, `alfa-claims` raporların kanıttan fazlasını iddia etmemesini, `alfa-redact` kişisel
-bilginin commit'lere ve kayıtlara sızmasını önlemeyi hedefler; bunu garanti etmez. Tek görevle yapılan
-ölçümde fayda görülmedi: skill'li 5 denemenin 1'i kişisel bilgi sızdırdı, skill'siz 5 denemenin hiçbiri sızdırmadı
-([docs/IMPLICIT_MAIN_RESULTS.md](docs/IMPLICIT_MAIN_RESULTS.md)). `alfa-second-look` ise iş bitince bağımsız
+çalışmasını, `alfa-claims` raporların kanıttan fazlasını iddia etmemesini hedefler. `alfa-second-look` ise iş bitince bağımsız
 bir ajana inceletir. Ölçüm planı: [docs/REDESIGN.md](docs/REDESIGN.md).
+
+**`alfa-redact` (kaldırıldı):** Kişisel bilginin çıktılara sızmasını önlemeyi hedefliyordu. Tek görevle
+yapılan ölçümde fayda görülmedi: skill'li 5 denemenin 1'i kişisel bilgi sızdırdı, skill'siz 5 denemenin
+hiçbiri sızdırmadı ([docs/IMPLICIT_MAIN_RESULTS.md](docs/IMPLICIT_MAIN_RESULTS.md)).
 
 **`alfa-ultimate` (kaldırıldı):** Uçtan uca çalışma disiplini skill'iydi. Gemini'de ölçüldü, fayda gösterilemedi
 ([docs/ULTIMATE_RESULTS.md](docs/ULTIMATE_RESULTS.md)) ve depodan kaldırıldı.

@@ -40,7 +40,7 @@ def test_all_skills_valid():
     r = run(ROOT / "scripts/validate.py")
     assert r.returncode == 0, r.stdout
     ok = [l for l in r.stdout.splitlines() if l.startswith("OK ")]
-    assert len(ok) == 18, r.stdout
+    assert len(ok) == 15, r.stdout
 
 
 def test_validator_frontmatter_edge_cases(tmp):
@@ -96,19 +96,19 @@ def test_default_install_skips_opt_in_skills(tmp):
     assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
     d = tmp / ".claude/skills"
     assert (d / "alfa-plain-notes/SKILL.md").exists()
-    assert not (d / "alfa-map").exists() and not (d / "alfa-notes").exists()
-    assert inst.main(["install", "--agent", "claude", "--skills", "alfa-map"], home=tmp) == 0
-    assert (d / "alfa-map/SKILL.md").exists()
+    assert not (d / "alfa-tester").exists() and not (d / "alfa-auditor").exists()
+    assert inst.main(["install", "--agent", "claude", "--skills", "alfa-tester"], home=tmp) == 0
+    assert (d / "alfa-tester/SKILL.md").exists()
     assert inst.main(["install", "--agent", "codex", "--all"], home=tmp) == 0
-    assert (tmp / ".agents/skills/alfa-notes/SKILL.md").exists()
-    assert inst.main(["install", "--all", "--skills", "alfa-map"], home=tmp) == 2
+    assert (tmp / ".agents/skills/alfa-auditor/SKILL.md").exists()
+    assert inst.main(["install", "--all", "--skills", "alfa-tester"], home=tmp) == 2
     assert inst.main(["uninstall", "--all"], home=tmp) == 2
 
 
 def test_default_install_keeps_and_updates_chosen_opt_in_skills(tmp):
     inst = load(ROOT / "scripts/install.py")
     assert inst.main(["install", "--agent", "claude", "--all"], home=tmp) == 0
-    stale = tmp / ".claude/skills/alfa-notes/SKILL.md"
+    stale = tmp / ".claude/skills/alfa-security/SKILL.md"
     stale.write_text("old copy", encoding="utf-8")
     assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
     assert stale.read_text(encoding="utf-8") != "old copy"   # chosen with --all: kept, updated
@@ -153,18 +153,6 @@ def test_install_removes_skills_no_longer_in_repo(tmp, capsys):
     assert "no longer in ALFA-Skills" in out and "alfa-gone" in out
     m = json.loads((d / ".alfa-skills-manifest.json").read_text(encoding="utf-8"))
     assert "alfa-gone" not in m["skills"]
-
-
-def test_upgrade_from_old_full_install_keeps_map_and_notes(tmp):
-    inst = load(ROOT / "scripts/install.py")
-    d = tmp / ".claude/skills"
-    assert inst.main(["install", "--agent", "claude", "--all"], home=tmp) == 0
-    m = json.loads((d / ".alfa-skills-manifest.json").read_text(encoding="utf-8"))
-    m.pop("chosen")                                   # as written before 0.3.0
-    (d / ".alfa-skills-manifest.json").write_text(json.dumps(m), encoding="utf-8")
-    assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
-    assert (d / "alfa-map/SKILL.md").exists() and (d / "alfa-notes/SKILL.md").exists()
-    assert not (d / "alfa-auditor").exists()
 
 
 def _descriptions():
@@ -331,176 +319,3 @@ def test_bench_compares(tmp):
     (tmp / "inp.py").write_text("def make():\n    return [(1000,), (0,), (5,)]\n")
     r = run(SK / "alfa-optimizer/scripts/bench.py", "--old", tmp / "old.py:f", "--new", tmp / "new.py:f", "--inputs", tmp / "inp.py:make")
     assert "outputs identical: True" in r.stdout, r.stdout + r.stderr
-
-
-# ---------- alfa-map ----------
-
-def _map_project(tmp):
-    (tmp / "billing").mkdir()
-    (tmp / "billing/legacy.py").write_text("def vat(x):\n    return x * 0.2\n", encoding="utf-8")
-    (tmp / "README.md").write_text("demo\n", encoding="utf-8")
-    return load(SK / "alfa-map/scripts/map.py")
-
-
-def test_map_add_show_check_edit_confirm_drop(tmp, capsys):
-    m = _map_project(tmp)
-    r = ["--root", str(tmp)]
-    assert m.main(r + ["add", "VAT is computed in billing/legacy.py, not core.py", "--files",
-                       str(tmp / "billing/legacy.py"), "--section", "Billing"]) == 0
-    assert m.main(r + ["add", "Tests need DEMO=1", "--files", str(tmp / "README.md")]) == 0
-    text = (tmp / ".alfa/map.md").read_text(encoding="utf-8")
-    assert "**N1**" in text and "billing/legacy.py#" in text and "## Billing" in text
-    capsys.readouterr()
-    assert m.main(r + ["show", "--for", str(tmp / "billing")]) == 0
-    out = capsys.readouterr().out
-    assert "N1" in out and "N2" not in out
-    assert m.main(r + ["check"]) == 0
-
-    (tmp / "billing/legacy.py").write_text("def vat(x):\n    return x * 0.18\n", encoding="utf-8")
-    capsys.readouterr()
-    assert m.main(r + ["check"]) == 1
-    out = capsys.readouterr().out
-    assert "N1 [STALE]" in out and "N2" not in out
-    assert m.main(r + ["check", "--files", str(tmp / "README.md")]) == 0
-
-    assert m.main(r + ["edit", "N1", "--text", "VAT (18 %) is computed in billing/legacy.py"]) == 0
-    assert m.main(r + ["check"]) == 0
-    (tmp / "README.md").write_text("demo 2\n", encoding="utf-8")
-    assert m.main(r + ["confirm", "N2"]) == 0
-    assert m.main(r + ["drop", "N2", "--reason", "now in README"]) == 0
-    capsys.readouterr()
-    assert m.main(r + ["show"]) == 0
-    out = capsys.readouterr().out
-    assert "18 %" in out and "N2" not in out
-    # ids are never reused after a drop
-    assert m.main(r + ["add", "Another fact", "--files", str(tmp / "README.md")]) == 0
-    assert "**N3**" in (tmp / ".alfa/map.md").read_text(encoding="utf-8")
-
-
-def test_map_rejects_bad_input_and_flags_missing(tmp, capsys):
-    m = _map_project(tmp)
-    r = ["--root", str(tmp)]
-    with pytest.raises(SystemExit):
-        m.main(r + ["add", "x", "--files", str(tmp / "nope.py")])
-    with pytest.raises(SystemExit):
-        m.main(r + ["add", "y" * 500, "--files", str(tmp / "README.md")])
-    with pytest.raises(SystemExit):
-        m.main(r + ["add", "hide <!-- x -->", "--files", str(tmp / "README.md")])
-    assert m.main(r + ["add", "Fact", "--files", str(tmp / "README.md")]) == 0
-    with pytest.raises(SystemExit):
-        m.main(r + ["add", "fact", "--files", str(tmp / "README.md")])   # duplicate
-    (tmp / "README.md").unlink()
-    capsys.readouterr()
-    assert m.main(r + ["check"]) == 1
-    assert "[MISSING]" in capsys.readouterr().out
-    with pytest.raises(SystemExit):
-        m.main(r + ["confirm", "N1"])
-
-
-def test_map_roundtrip_preserves_notes(tmp):
-    m = _map_project(tmp)
-    r = ["--root", str(tmp)]
-    for i in range(3):
-        m.main(r + ["add", f"fact {i}", "--files", str(tmp / "README.md"), "--section", f"S{i % 2}"])
-    before = (tmp / ".alfa/map.md").read_text(encoding="utf-8")
-    mm = m.Map.load(tmp, tmp / ".alfa/map.md")
-    mm.save()
-    assert (tmp / ".alfa/map.md").read_text(encoding="utf-8") == before
-    assert [n.id for n in mm.notes] == ["N1", "N3", "N2"]
-
-
-def test_map_hook_reports_only_stale_notes(tmp):
-    m = _map_project(tmp)
-    m.main(["--root", str(tmp), "add", "VAT lives here", "--files", str(tmp / "billing/legacy.py")])
-    import os
-    hook = SK / "alfa-map/scripts/hook.py"
-    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
-
-    def call(ev, **extra):
-        return subprocess.run([PY, str(hook)], input=ev, capture_output=True, text=True, env={**env, **extra})
-
-    ev = json.dumps({"cwd": str(tmp), "tool_input": {"file_path": str(tmp / "billing/legacy.py")}})
-    r = call(ev)
-    assert r.returncode == 0 and r.stdout.strip() == ""
-    (tmp / "billing/legacy.py").write_text("changed\n", encoding="utf-8")
-    r = call(ev)
-    out = json.loads(r.stdout)["hookSpecificOutput"]
-    assert out["hookEventName"] == "PostToolUse" and "N1" in out["additionalContext"]
-    # agent working in a subfolder: root comes from CLAUDE_PROJECT_DIR, relative path from cwd
-    ev2 = json.dumps({"cwd": str(tmp / "billing"), "tool_input": {"file_path": "legacy.py"}})
-    assert "N1" in json.loads(call(ev2, CLAUDE_PROJECT_DIR=str(tmp)).stdout)["hookSpecificOutput"]["additionalContext"]
-    r = call("not json")
-    assert r.returncode == 0 and r.stdout == ""
-
-
-def test_map_keeps_hand_written_lines_and_refuses_broken_notes(tmp):
-    m = _map_project(tmp)
-    r = ["--root", str(tmp)]
-    (tmp / ".alfa").mkdir()
-    h = m.Map(tmp / ".alfa/map.md", tmp).digest("README.md")
-    (tmp / ".alfa/map.md").write_text(
-        "# Our map\n\nWritten by Ayşe, please keep.\n"
-        f"- **N1** orphan note before any heading <!-- files: README.md#{h} | 2026-12-01 -->\n\n"
-        "## Area\nSome prose under a heading.\n"
-        f"- **N2** area note <!-- files: README.md#{h} | 2026-12-01 -->\n", encoding="utf-8")
-    assert m.main(r + ["add", "new fact", "--files", "README.md", "--section", "Area"]) == 0
-    text = (tmp / ".alfa/map.md").read_text(encoding="utf-8")
-    for keep in ("# Our map", "Written by Ayşe, please keep.", "orphan note", "Some prose under a heading.",
-                 "area note", "**N3** new fact"):
-        assert keep in text, keep
-    # a line that looks like a note but cannot be read is refused, not dropped
-    (tmp / ".alfa/map.md").write_text(text + "- **N9** note without anchors\n", encoding="utf-8")
-    with pytest.raises(SystemExit):
-        m.main(r + ["add", "other", "--files", "README.md"])
-    assert "note without anchors" in (tmp / ".alfa/map.md").read_text(encoding="utf-8")
-    # merge conflict markers and duplicate ids are refused
-    (tmp / ".alfa/map.md").write_text(text + "<<<<<<< HEAD\n", encoding="utf-8")
-    with pytest.raises(SystemExit):
-        m.main(r + ["show"])
-    dup = text.replace("**N3** new fact", "**N2** new fact")
-    (tmp / ".alfa/map.md").write_text(dup, encoding="utf-8")
-    with pytest.raises(SystemExit):
-        m.main(r + ["drop", "N2", "--reason", "x"])
-
-
-def test_map_paths_with_spaces_and_relative_to_root(tmp, capsys):
-    import os
-    m = _map_project(tmp)
-    (tmp / "my dir").mkdir()
-    (tmp / "my dir/a b.py").write_text("x = 1\n", encoding="utf-8")
-    cwd = os.getcwd()
-    try:
-        os.chdir(tmp.parent)   # relative paths must resolve against --root, not the cwd
-        assert m.main(["--root", str(tmp), "add", "Spaced path fact", "--files", "my dir/a b.py"]) == 0
-    finally:
-        os.chdir(cwd)
-    capsys.readouterr()
-    assert m.main(["--root", str(tmp), "show", "--for", str(tmp / "my dir")]) == 0
-    out = capsys.readouterr().out
-    assert "my dir/a b.py" in out and "MISSING" not in out
-    assert m.main(["--root", str(tmp), "confirm", "N1"]) == 0
-    assert m.main(["--root", str(tmp), "check"]) == 0
-    with pytest.raises(SystemExit):
-        m.main(["--root", str(tmp), "add", "whole repo", "--files", "."])
-
-
-def test_map_ids_not_reused_after_many_drops(tmp):
-    m = _map_project(tmp)
-    r = ["--root", str(tmp)]
-    for i in range(35):
-        m.main(r + ["add", f"fact {i}", "--files", "README.md"])
-    for i in range(35, 0, -1):
-        m.main(r + ["drop", f"N{i}", "--reason", "cleanup"])
-    m.main(r + ["add", "fresh", "--files", "README.md"])
-    assert "**N36** fresh" in (tmp / ".alfa/map.md").read_text(encoding="utf-8")
-
-
-def test_map_folder_anchor_ignores_caches(tmp):
-    m = _map_project(tmp)
-    r = ["--root", str(tmp)]
-    m.main(r + ["add", "billing folder fact", "--files", "billing"])
-    (tmp / "billing/__pycache__").mkdir()
-    (tmp / "billing/__pycache__/legacy.cpython-312.pyc").write_bytes(b"x")
-    assert m.main(r + ["check"]) == 0
-    (tmp / "billing/new.py").write_text("y\n", encoding="utf-8")
-    assert m.main(r + ["check"]) == 1

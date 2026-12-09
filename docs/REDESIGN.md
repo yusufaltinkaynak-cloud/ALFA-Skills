@@ -34,16 +34,21 @@
 | `alfa-plain-notes` (unchanged) | Re-exploring the project every session | As measured | – |
 
 **Default set rule.** A skill is installed by default if it showed a measured benefit
-(architect, the plain-notes text) or targets a catalogued gap (tester for W7, and the four new
-skills). Those that target a gap are not measured yet.
+(architect, the plain-notes text) or targets a catalogued gap (the three new skills: portable, claims, second-look). Those that
+target a gap are not measured yet. (Updated in 0.3.0: tester moved to opt-in; redact, map and
+notes were removed.)
 
 **Opt-in, not installed by default:**
 - scientist, memory, director, integrator, migrator, debugger and security, because none
   showed a measured benefit (README.md, rounds 1–3);
 - optimizer, whose round-3 benefit came from the tasks that raised the question and did not
   hold on new tasks (README.md, round 3);
-- map and notes, because both cost more tokens than plain notes (docs/EVALUATION_MAP2.md,
-  docs/EVALUATION_NOTES.md).
+- tester, which made agents write more tests but not catch more bugs, and ran 2.5–4 times
+  longer (README.md, round 3).
+
+Removed in 0.3.0: map and notes, because both cost more tokens than plain notes
+(docs/EVALUATION_MAP2.md, docs/EVALUATION_NOTES.md); redact, which showed no benefit
+(docs/IMPLICIT_MAIN_RESULTS.md).
 
 All of them stay in the repository with their current status.
 

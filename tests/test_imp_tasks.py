@@ -15,6 +15,9 @@ from common import list_tasks  # noqa: E402
 from functional import grade_functional  # noqa: E402
 from run import prepare_workspace  # noqa: E402
 
+# Skills removed after their evaluation; their tasks stay for the record but cannot run a skill arm.
+REMOVED = {"alfa-redact"}
+
 TASKS = list_tasks("imp")
 
 
@@ -23,7 +26,7 @@ def test_imp_task_set():
     assert {t["gap"] for t in TASKS} == {"W1", "W2", "W3", "W4", "W5"}
     for t in TASKS:
         assert t["type"] == "functional" and t["skill_scope"] == "target"
-        assert (ROOT / "skills" / t["skill"] / "SKILL.md").is_file()
+        assert (ROOT / "skills" / t["skill"] / "SKILL.md").is_file() or t["skill"] in REMOVED
         checks = (t["dir"] / "hidden/test_checks.py").read_text(encoding="utf-8")
         assert len(re.findall(r"def test_", checks)) == t["grader"]["checks"]
         assert len(re.findall(r"def test_implicit_", checks)) >= 2
@@ -55,6 +58,10 @@ def test_imp_workspace_has_only_target_skill_and_no_hidden(task):
     with tempfile.TemporaryDirectory() as tmp:
         for arm in ("control", "skill"):
             ws = Path(tmp) / arm
+            if arm == "skill" and task["skill"] in REMOVED:
+                with pytest.raises(ValueError, match="removed"):
+                    prepare_workspace(task, "claude", arm, ws)
+                continue
             prepare_workspace(task, "claude", arm, ws)
             names = {p.name for p in ws.rglob("*")}
             assert "test_checks.py" not in names and "reference" not in names

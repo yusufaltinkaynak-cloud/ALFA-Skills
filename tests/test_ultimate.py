@@ -17,12 +17,12 @@ from run import AGY_DENY_NON_PYTHON, RUN_ROOT, agy_settings, outside_paths, prep
 def test_skill_override_installs_only_that_skill():
     task = list_tasks("repair")[0]
     with tempfile.TemporaryDirectory() as tmp:
-        for arm, want in (("control", []), ("skill", ["alfa-redact"])):
+        for arm, want in (("control", []), ("skill", ["alfa-portable"])):
             ws = Path(tmp) / arm
-            prepare_workspace(task, "antigravity", arm, ws, only="alfa-redact")
+            prepare_workspace(task, "antigravity", arm, ws, only="alfa-portable")
             assert sorted(p.parent.name for p in ws.rglob("SKILL.md")) == want
             if want:
-                assert (ws / ".agents/skills/alfa-redact/scripts/leakscan.py").is_file()
+                assert (ws / ".agents/skills/alfa-portable/scripts/portcheck.py").is_file()
 
 
 def test_unknown_skill_override_is_refused():

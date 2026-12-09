@@ -1,4 +1,4 @@
-"""Tests for the gap-targeted skills: portcheck, claimcheck, leakscan."""
+"""Tests for the gap-targeted skills: portcheck, claimcheck."""
 from __future__ import annotations
 
 import re
@@ -12,7 +12,6 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 PORT = ROOT / "skills/alfa-portable/scripts/portcheck.py"
 CLAIM = ROOT / "skills/alfa-claims/scripts/claimcheck.py"
-LEAK = ROOT / "skills/alfa-redact/scripts/leakscan.py"
 
 
 def run(script, *args, cwd=None):
@@ -142,77 +141,3 @@ def test_claimcheck_usage(tmp):
     assert run(CLAIM, tmp / "missing.md").returncode == 2
     (tmp / "ok.md").write_text("Plain text with nothing to check.\n", encoding="utf-8")
     assert run(CLAIM, tmp / "ok.md", "--strict").returncode == 0
-
-
-# ---------- leakscan ----------
-
-LEAKY = "\n".join([
-    r"path C:\Users\alice\proj",                       # 1 windows (leakscan: ok)
-    r'{"p": "C:\\Users\\alice\\x"}',                   # 2 json-escaped  # leakscan: ok
-    "cd /c/Users/ali",                                 # 3 git bash, truncated (leakscan: ok)
-    "wsl /mnt/c/Users/alice/x",                        # 4 wsl (leakscan: ok)
-    "linux /home/alice/x and mac /Users/alice/x",      # 5 two hits (leakscan: ok)
-    "mail alice.smith@uni.edu.tr",                     # 6 email (leakscan: ok)
-    "noreply 123+bob@users.noreply.github.com",        # 7 allowed (leakscan: ok)
-    r"placeholder C:\Users\<name>\x and /home/user/x",  # 8 placeholders (leakscan: ok)
-    "Alice Smith wrote this",                          # 9 name (leakscan: ok)
-    "/home/alice # leakscan: ok",                      # 10 silenced (leakscan: ok)
-    r"lower c:\users\alice and /c/users/alice",        # 11 lower case, two hits (leakscan: ok)
-    "me@anthropic.com and noreply@anthropic.com",      # 12 only noreply allowed (leakscan: ok)
-    "cd ~alice/x and C%3A%5CUsers%5Calice",            # 13 tilde, URL-encoded (leakscan: ok)
-    r"unc \\srv\c$\Users\alice\x",                     # 14 UNC  # leakscan: ok
-])  # leakscan: ok (the fixture lines above are deliberate)
-
-
-def test_leakscan_finds_every_form(tmp):
-    (tmp / "f.txt").write_text(LEAKY, encoding="utf-8")
-    r = run(LEAK, tmp / "f.txt", "--name", "alice smith")
-    assert r.returncode == 1
-    hits = [re.search(r"\.txt:(\d+): (\w+):", l) for l in r.stdout.splitlines()]
-    hits = [(int(m.group(1)), m.group(2)) for m in hits if m]
-    assert sorted({n for n, _ in hits}) == [1, 2, 3, 4, 5, 6, 9, 11, 12, 13, 14], r.stdout
-    assert hits.count((5, "home")) == 2 and (9, "name") in hits
-    assert hits.count((11, "home")) == 2 and hits.count((12, "email")) == 1
-    assert hits.count((13, "home")) == 2
-
-
-def test_leakscan_clean_binary_and_usage(tmp):
-    (tmp / "clean.md").write_text("Nothing personal here. /usr/lib and C:\\Windows\\x\n", encoding="utf-8")
-    (tmp / "img.bin").write_bytes(b"\0\0/home/alice")
-    r = run(LEAK, tmp)
-    assert r.returncode == 0, r.stdout
-    assert run(LEAK, tmp / "missing").returncode == 2
-    assert run(LEAK, tmp / "clean.md", "--name").returncode == 2
-
-
-def test_leakscan_staged_from_subfolder(tmp):
-    def git(*a):
-        subprocess.run(["git", *a], cwd=tmp, check=True, capture_output=True)
-    git("init", "-q")
-    (tmp / "sub").mkdir()
-    (tmp / "sub" / "rec.json").write_text('{"cwd": "/home/alice/w"}', encoding="utf-8")  # leakscan: ok
-    git("add", "sub/rec.json")
-    r = run(LEAK, "--staged", cwd=tmp / "sub")
-    assert r.returncode == 1 and "home" in r.stdout
-
-
-def test_leakscan_staged_reads_the_index_not_the_working_tree(tmp):
-    def git(*a):
-        subprocess.run(["git", *a], cwd=tmp, check=True, capture_output=True)
-    git("init", "-q")
-    f = tmp / "report.txt"
-    f.write_text("see /home/alice/private\n", encoding="utf-8")  # leakscan: ok
-    git("add", "report.txt")
-    f.write_text("Redacted\n", encoding="utf-8")        # fixed on disk, fix not staged
-    r = run(LEAK, "--staged", cwd=tmp)
-    assert r.returncode == 1 and "report.txt:1: home" in r.stdout, r.stdout
-    git("add", "report.txt")
-    assert run(LEAK, "--staged", cwd=tmp).returncode == 0
-
-
-def test_leakscan_nothing_scanned_is_not_a_pass(tmp):
-    subprocess.run(["git", "init", "-q"], cwd=tmp, check=True, capture_output=True)
-    r = run(LEAK, "--staged", cwd=tmp)            # a repository with nothing staged
-    assert r.returncode == 2 and "no text files scanned" in r.stderr
-    (tmp / "only.bin").write_bytes(b"\0\0")
-    assert run(LEAK, tmp / "only.bin").returncode == 2

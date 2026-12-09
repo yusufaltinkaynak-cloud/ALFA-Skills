@@ -153,26 +153,3 @@ def test_uses_new_owner_is_behavioural(tmp):
     d["steps"]["line_levy"] = "grid.plugins.band_levy:apply"     # reverted to the old owner
     cfg.write_text(json.dumps(d), encoding="utf-8")
     assert deep.uses_new_owner(s, ws) is False
-
-
-def test_round3_anotes_arm_setup():
-    """Round 3: the anotes arm gets the notes block and both hooks, and its stats are counted."""
-    import importlib, json, tempfile
-    from pathlib import Path
-    rs = importlib.import_module("run_seq")
-    with tempfile.TemporaryDirectory() as d:
-        ws = Path(d) / "ws"
-        deep.build_workspace("deep-pilot", ws)
-        rs.prepare("anotes", ws)
-        assert "alfa-notes:start" in (ws / "CLAUDE.md").read_text(encoding="utf-8")
-        hooks = json.loads((ws / ".claude/settings.json").read_text(encoding="utf-8"))["hooks"]
-        assert set(hooks) >= {"SessionStart", "PostToolUse"}
-        assert "$CLAUDE_PROJECT_DIR/.claude/skills/alfa-notes/scripts/notes.py" in json.dumps(hooks)
-        assert rs.anotes_stats(ws) == {"anotes_notes": 0, "anotes_stamped": 0, "anotes_unstamped": 0,
-                                       "anotes_untracked": 0, "anotes_stale": 0}
-        ctl = Path(d) / "ctl"
-        deep.build_workspace("deep-pilot", ctl)
-        rs.prepare("control", ctl)
-        assert rs.anotes_stats(ctl) == {"anotes_notes": None}
-    assert rs.hit_limit({"is_error": True, "answer": "You've hit your 5-hour limit"})
-    assert not rs.hit_limit({"is_error": True, "timed_out": True, "answer": "limit"})

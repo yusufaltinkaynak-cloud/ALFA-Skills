@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the alfa-map evaluation: multi-session sequences per (project, arm, repetition).
+"""Run the alfa-map evaluation (skills alfa-map and alfa-notes were removed in 0.3.0; check out an older commit to re-run): multi-session sequences per (project, arm, repetition).
 
 Round 1 (tasks.py, docs/PREREG_MAP.md): 3 sessions, probe before session 3.
 Round 2 (deep.py, docs/PREREG_MAP2.md): 5 sessions, probe before session 4.
