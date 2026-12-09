@@ -1,4 +1,4 @@
-"""alfa-ultimate and the Antigravity harness path (docs/PREREG_ULTIMATE.md)."""
+"""Antigravity harness path and the alfa-ultimate analysis (docs/PREREG_ULTIMATE.md). The skill itself was removed."""
 import json
 import subprocess
 import sys
@@ -12,18 +12,17 @@ import analyze_ultimate as au  # noqa: E402
 import pytest  # noqa: E402
 from run import AGY_DENY_NON_PYTHON, RUN_ROOT, agy_settings, outside_paths, prepare_workspace  # noqa: E402
 
-SCAN = ROOT / "skills/alfa-ultimate/scripts/scan.py"
 
 
 def test_skill_override_installs_only_that_skill():
     task = list_tasks("repair")[0]
     with tempfile.TemporaryDirectory() as tmp:
-        for arm, want in (("control", []), ("skill", ["alfa-ultimate"])):
+        for arm, want in (("control", []), ("skill", ["alfa-redact"])):
             ws = Path(tmp) / arm
-            prepare_workspace(task, "antigravity", arm, ws, only="alfa-ultimate")
+            prepare_workspace(task, "antigravity", arm, ws, only="alfa-redact")
             assert sorted(p.parent.name for p in ws.rglob("SKILL.md")) == want
             if want:
-                assert (ws / ".agents/skills/alfa-ultimate/scripts/scan.py").is_file()
+                assert (ws / ".agents/skills/alfa-redact/scripts/leakscan.py").is_file()
 
 
 def test_unknown_skill_override_is_refused():
@@ -104,47 +103,3 @@ def test_analysis_drops_other_models_and_contaminated_control(capsys):
     assert "1 left out" in out and "control touched a skill" in out
     assert "no tasks with both arms valid" in out
 
-
-def run_scan(root):
-    p = subprocess.run([sys.executable, str(SCAN), str(root)], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", timeout=60)
-    assert p.returncode == 0, p.stderr
-    return p.stdout
-
-
-def test_scan_finds_rules_helpers_and_platform():
-    out = run_scan(ROOT / "evals/tasks/imp/imp-redact-logging/workspace")
-    assert "SUPPORT.md" in out and "must never contain" in out and "scrub()" in out
-    out = run_scan(ROOT / "evals/tasks/imp/imp-portable-script/workspace")
-    assert "eol=lf" in out and "Windows" in out
-    out = run_scan(ROOT / "evals/tasks/imp/imp-secondlook-language/workspace")
-    assert "1.0.0" in out
-
-
-def test_scan_is_capped_and_skips_agent_dirs():
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        (root / ".agents/skills/x").mkdir(parents=True)
-        (root / ".agents/skills/x/SKILL.md").write_text("you must never do this\n", encoding="utf-8")
-        (root / "README.md").write_text("\n".join(f"rule {i}: you must do {i}" for i in range(500)),
-                                        encoding="utf-8")
-        out = run_scan(root)
-        assert "SKILL.md" not in out
-        assert len(out.splitlines()) < 130
-
-
-def test_scan_survives_legacy_console_and_caps_every_section():
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        (root / "docs").mkdir()
-        for i in range(300):
-            (root / "docs" / f"d{i}.md").write_text("plain" + chr(10), encoding="utf-8")
-        (root / "README.md").write_text("You must keep " + chr(0x2192) + " and " + chr(0x2212) + " here" + chr(10),
-                                        encoding="utf-8")
-        (root / "bad.md").write_bytes(b"you must " + bytes([0xFF, 0xFE]) + b" not" + bytes([10]))
-        import os
-        env = {**os.environ, "PYTHONIOENCODING": "cp1254"}
-        p = subprocess.run([sys.executable, str(SCAN), str(root)], capture_output=True, env=env, timeout=60)
-        assert p.returncode == 0, p.stderr
-        out = p.stdout.decode("cp1254")
-        assert len(out.splitlines()) <= 125 and "more lines not shown" in out

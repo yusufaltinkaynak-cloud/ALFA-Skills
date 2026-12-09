@@ -34,8 +34,7 @@ AGENT_DIRS = {"claude": ".claude", "codex": ".agents"}
 # Installed only when named or with --all: map and notes cost more tokens than plain notes;
 # the others showed no lasting measured benefit (docs/REDESIGN.md, "Default set rule").
 OPT_IN = {"alfa-map", "alfa-notes", "alfa-auditor", "alfa-security", "alfa-scientist", "alfa-memory",
-          "alfa-director", "alfa-integrator", "alfa-migrator", "alfa-debugger", "alfa-optimizer",
-          "alfa-ultimate"}
+          "alfa-director", "alfa-integrator", "alfa-migrator", "alfa-debugger", "alfa-optimizer"}
 SAFE_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
@@ -141,6 +140,12 @@ def main(argv: list[str] | None = None, home: Path | None = None) -> int:
     for dest in target_dirs(args.agent, args.project, home):
         if args.action == "install":
             m = read_manifest(dest)
+            # Skills this tool installed earlier that no longer exist in the repo were removed
+            # from the project; take them out instead of leaving a stale copy behind.
+            gone = sorted(set(m["skills"]) - set(all_skills))
+            if gone:
+                uninstall(dest, gone)
+                print(f"removed {len(gone)} skill(s) no longer in ALFA-Skills: {gone}")
             if chosen is None and not args.all:
                 # Default run. Opt-in skills the user chose earlier (by name or --all) are kept
                 # and updated; ones that only came with an older default set are removed, so an

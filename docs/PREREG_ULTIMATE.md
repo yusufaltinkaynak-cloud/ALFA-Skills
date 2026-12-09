@@ -1,7 +1,7 @@
 # Pre-registration: alfa-ultimate on Antigravity (Gemini), with Opus as reference
 
 Written 2026-12-07, before any scored run. The CEO asked for one end-to-end skill that raises the
-output of Antigravity (Gemini) toward Claude Opus 5.5. That skill is `skills/alfa-ultimate`.
+output of Antigravity (Gemini) toward Claude Opus 5.5. That skill was `skills/alfa-ultimate`; it was removed after the result (see ULTIMATE_RESULTS.md) and remains in git history at commit 3c997d8.
 
 ## Question
 

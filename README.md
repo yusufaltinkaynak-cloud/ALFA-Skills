@@ -1,6 +1,6 @@
 # ALFA-Skills
 
-Nineteen engineering and research skills for AI agents, with controlled
+Eighteen engineering and research skills for AI agents, with controlled
 with-skill vs without-skill evaluations and explicit experimental status.
 
 Skills follow the open [Agent Skills](https://agentskills.io) standard, so the
@@ -27,10 +27,9 @@ Türkçe özet: [README.tr.md](README.tr.md).
 | `alfa-claims` (new) | Reports and PR texts that claim no more than their evidence | `claimcheck.py` |
 | `alfa-redact` (new, measured once, benefit not shown) | Aims to keep home paths, e-mail addresses or names out of commits, records or published files | `leakscan.py` |
 | `alfa-second-look` (new) | Independent review before done, with three standing questions authors miss | reviewer brief |
-| `alfa-ultimate` (opt-in, new, measured, benefit not shown) | End-to-end discipline: read the project's rules first, find unstated requirements, verify before done | `scan.py` |
 
-The four new skills before alfa-ultimate each target a gap observed in this repository ([docs/WEAKNESSES.md](docs/WEAKNESSES.md));
-alfa-redact was measured once, on one task, and showed no benefit (1 of 5 runs with the skill leaked personal data, 0 of 5 without; [docs/IMPLICIT_MAIN_RESULTS.md](docs/IMPLICIT_MAIN_RESULTS.md)); the other three are not measured yet ([docs/REDESIGN.md](docs/REDESIGN.md)). alfa-ultimate was measured on Gemini and showed no benefit: on the primary repair tasks Gemini already scored full marks without it, and the secondary test over all tasks was not significant either (p = 0.25; [docs/ULTIMATE_RESULTS.md](docs/ULTIMATE_RESULTS.md)). The default set is the skills with a
+The four new skills each target a gap observed in this repository ([docs/WEAKNESSES.md](docs/WEAKNESSES.md));
+alfa-redact was measured once, on one task, and showed no benefit (1 of 5 runs with the skill leaked personal data, 0 of 5 without; [docs/IMPLICIT_MAIN_RESULTS.md](docs/IMPLICIT_MAIN_RESULTS.md)); the other three are not measured yet ([docs/REDESIGN.md](docs/REDESIGN.md)). alfa-ultimate, an end-to-end discipline skill, was measured on Gemini, showed no benefit and was removed: on the primary repair tasks Gemini already scored full marks without it, and the secondary test over all tasks was not significant either (p = 0.25; [docs/ULTIMATE_RESULTS.md](docs/ULTIMATE_RESULTS.md)). The default set is the skills with a
 measured benefit plus those that target a catalogued gap. Skills marked opt-in showed no
 lasting measured benefit or cost more tokens; `install.py` installs them only with `--all` or
 `--skills`. When you re-run `install` over an older default install, opt-in skills you did not
@@ -136,7 +135,7 @@ Where skills go:
 
 Claude Code users can also add the repo as a plugin marketplace:
 `/plugin marketplace add yusufaltinkaynak-cloud/ALFA-Skills`, then `/plugin install alfa-skills`.
-The plugin installs all nineteen skills, including the opt-in ones.
+The plugin installs all eighteen skills, including the opt-in ones.
 
 **Keeping token use down.** Every installed skill's description is loaded in every session,
 and runs that used skills cost more tokens (about 40 % more on Sonnet in round 2). So:

@@ -40,7 +40,7 @@ def test_all_skills_valid():
     r = run(ROOT / "scripts/validate.py")
     assert r.returncode == 0, r.stdout
     ok = [l for l in r.stdout.splitlines() if l.startswith("OK ")]
-    assert len(ok) == 19, r.stdout
+    assert len(ok) == 18, r.stdout
 
 
 def test_validator_frontmatter_edge_cases(tmp):
@@ -133,6 +133,26 @@ def test_upgrade_from_old_default_drops_unchosen_opt_in_skills(tmp, capsys):
     left = sorted(p.name for p in d.iterdir() if p.is_dir())
     assert left == sorted([s for s in inst.available_skills() if s not in inst.OPT_IN] + ["alfa-security"])
     assert "now opt-in" in out and "alfa-auditor" in out
+
+
+def test_install_removes_skills_no_longer_in_repo(tmp, capsys):
+    inst = load(ROOT / "scripts/install.py")
+    d = tmp / ".claude/skills"
+    assert inst.main(["install", "--agent", "claude", "--skills", "alfa-architect"], home=tmp) == 0
+    (d / "alfa-gone").mkdir()
+    (d / "alfa-gone/SKILL.md").write_text("---\nname: alfa-gone\n---\n", encoding="utf-8")
+    (d / "user-own").mkdir()  # not installed by this tool: must stay
+    m = json.loads((d / ".alfa-skills-manifest.json").read_text(encoding="utf-8"))
+    m["skills"].append("alfa-gone")
+    m["chosen"].append("alfa-gone")
+    (d / ".alfa-skills-manifest.json").write_text(json.dumps(m), encoding="utf-8")
+    capsys.readouterr()
+    assert inst.main(["install", "--agent", "claude"], home=tmp) == 0
+    out = capsys.readouterr().out
+    assert not (d / "alfa-gone").exists() and (d / "user-own").exists()
+    assert "no longer in ALFA-Skills" in out and "alfa-gone" in out
+    m = json.loads((d / ".alfa-skills-manifest.json").read_text(encoding="utf-8"))
+    assert "alfa-gone" not in m["skills"]
 
 
 def test_upgrade_from_old_full_install_keeps_map_and_notes(tmp):
